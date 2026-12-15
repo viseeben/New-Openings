@@ -19,6 +19,7 @@ Usage:
 """
 import argparse
 import csv
+import io
 import datetime as dt
 import hashlib
 import json
@@ -256,6 +257,17 @@ def mapped_fields(src):
     return out
 
 
+def since_literal(src, since):
+    """How a source stores its date: a real date column (default), text like 20261201
+    (date_format yyyymmdd) or text like 2026-12-01 (date_format iso_text)."""
+    fmt = src.get("date_format")
+    if fmt == "yyyymmdd":
+        return since.strftime("%Y%m%d")
+    if fmt == "iso_text":
+        return since.isoformat()
+    return f"{since.isoformat()}T00:00:00"
+
+
 def socrata_queries(src, since):
     """Return (base_url, params) for a source. Plain sources pull matching rows;
     mode=first_appearance sources group by facility and keep the ones whose
@@ -275,7 +287,7 @@ def socrata_queries(src, since):
                   "$having": f"first_date >= '{since.isoformat()}T00:00:00'",
                   "$order": "first_date DESC"}
     else:
-        where.insert(0, f"{df} >= '{since.isoformat()}T00:00:00'")
+        where.insert(0, f"{df} >= '{since_literal(src, since)}'")
         params = {"$select": ",".join(mapped_fields(src) + ([df] if df not in mapped_fields(src) else [])),
                   "$order": f"{df} DESC"}
     if where:
@@ -319,7 +331,9 @@ def fetch_socrata(src, since):
 def fetch_arcgis(src, since):
     url = src["url"].rstrip("/") + "/query"
     df = src["date_field"]
-    if src.get("date_is_string"):
+    if src.get("dateless"):  # no date column: new records are spotted against earlier runs (cmd_run)
+        where = ["1=1"]
+    elif src.get("date_is_string"):
         where = [f"{df} >= '{since.isoformat()}'"]
     else:
         where = [f"{df} >= DATE '{since.isoformat()}'"]
@@ -351,7 +365,269 @@ def fetch_arcgis(src, since):
     return out
 
 
-CONNECTORS = {"socrata": fetch_socrata, "arcgis": fetch_arcgis}
+def word_hit(text, words=None):
+    t = (text or "").upper()
+    return any(w.upper() in t for w in (words or DEFAULT_WORDS))
+
+
+def split_owner(v, sep=" - "):
+    """'Jeffrey Fuller - Managing Member' -> ['Jeffrey Fuller', 'managing member']"""
+    v = (v or "").strip()
+    if not v:
+        return None
+    if sep in v:
+        name, role = v.rsplit(sep, 1)
+        return [name.strip(), role.strip().lower()]
+    return [v, "owner"]
+
+
+def group_owner_rows(rows, key, owner_field=None, owner_parts=None, sep=" - "):
+    """Some sources have one row per owner/officer. Fold them into one row per business,
+    with every person in row['_owners'] as [name, role] pairs (read by enrich.py)."""
+    out = {}
+    for r in rows:
+        k = str(r.get(key) or "")
+        if not k:
+            continue
+        g = out.setdefault(k, dict(r, _owners=[]))
+        person = None
+        if owner_field:
+            person = split_owner(r.get(owner_field), sep)
+        elif owner_parts:
+            first, last, role = (str(r.get(f) or "").strip() for f in owner_parts)
+            if first or last:
+                person = [" ".join(x for x in (first, last) if x), (role or "officer").lower()]
+        if person and person not in g["_owners"]:
+            g["_owners"].append(person)
+    return list(out.values())
+
+
+def fetch_ckan(src, since):
+    """CKAN DataStore (Analyze Boston and other CKAN portals): one SQL query."""
+    nf = src.get("filter_fields") or [src["fields"]["name"]]
+    like = " OR ".join(f'upper("{f}") LIKE \'%{w.upper()}%\'' for f in nf for w in src.get("words", DEFAULT_WORDS))
+    sql = (f'SELECT * FROM "{src["resource"]}" WHERE "{src["date_field"]}" >= \'{since.isoformat()}\' '
+           f'AND ({like}) LIMIT 32000')
+    data = http_json(src["url"].rstrip("/") + "/api/3/action/datastore_search_sql", {"sql": sql}, post=True)
+    if not data.get("success"):
+        raise RuntimeError(json.dumps(data.get("error"))[:400])
+    return data["result"]["records"]
+
+
+def http_text(url, retries=3, encoding=None):
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                b = r.read()
+            if encoding:
+                return b.decode(encoding, "replace")
+            try:
+                return b.decode("utf-8")
+            except UnicodeDecodeError:
+                return b.decode("cp1252", "replace")
+        except Exception as e:
+            last = repr(e)
+            time.sleep(2 ** i)
+    raise RuntimeError(f"{last} <- {url[:200]}")
+
+
+def fetch_csv_url(src, since):
+    """A plain CSV file on a web server (e.g. Florida DBPR new food service licenses).
+    Keeps rows whose name fields contain a coffee word, newer than `since`, and passing
+    any row_filter {column: regex}."""
+    text = http_text(src["url"])
+    rows = list(csv.DictReader(io.StringIO(text)))
+    rows = [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in rows]
+    nf = src.get("filter_fields") or [src["fields"]["name"]]
+    out = []
+    for r in rows:
+        if not any(word_hit(r.get(f), src.get("words")) for f in nf):
+            continue
+        if any(not re.search(rx, r.get(col, ""), re.I) for col, rx in src.get("row_filter", {}).items()):
+            continue
+        d = parse_date(r.get(src["date_field"]))
+        if d and d < since.isoformat():
+            continue
+        out.append(r)
+    return out
+
+
+def fetch_ri_weekly(src, since):
+    """Rhode Island Secretary of State: one tab-delimited file of new entities per week,
+    one row per officer. Folded to one row per entity, with officers in _owners."""
+    page = http_text(src["url"])
+    files = sorted(set(re.findall(r"WeeklyCorpExportFiles/(\d{8})\.txt", page)))
+    rows = []
+    for f in files:
+        week = dt.date(int(f[4:]), int(f[:2]), int(f[2:4]))
+        if week < since:
+            continue
+        text = http_text(f"https://business.sos.ri.gov/WeeklyCorpExportFiles/{f}.txt")
+        for r in csv.DictReader(io.StringIO(text), delimiter="\t"):
+            r = {(k or "").strip(): (v or "").strip() for k, v in r.items()}
+            if word_hit(r.get("corp_name")) or word_hit(r.get("elected_name")):
+                rows.append(r)
+    grouped = group_owner_rows(rows, "corp_id", owner_parts=("officer_fname", "officer_lname", "officer_type"))
+    for g in grouped:  # an LLC lists no officers; its agent is usually the owner or their lawyer
+        if not g["_owners"] and g.get("agent"):
+            g["_owners"].append([g["agent"], "registered agent"])
+    return grouped
+
+
+# Florida Division of Corporations daily corporate file: fixed-width, one entity per line.
+SUNBIZ_FIELDS = [("number", 1, 12), ("name", 13, 192), ("status", 205, 1), ("filing_type", 206, 15),
+                 ("address1", 221, 42), ("address2", 263, 42), ("city", 305, 28), ("state", 333, 2),
+                 ("zip", 335, 10), ("mail_address1", 347, 42), ("mail_city", 431, 28), ("mail_state", 459, 2),
+                 ("mail_zip", 461, 10), ("file_date", 473, 8), ("fei", 481, 14),
+                 ("agent_name", 545, 42), ("agent_type", 587, 1), ("agent_address", 588, 42),
+                 ("agent_city", 630, 28), ("agent_state", 658, 2), ("agent_zip", 660, 9)]
+SUNBIZ_TITLES = {"P": "president", "T": "treasurer", "S": "secretary", "D": "director", "V": "vice president",
+                 "C": "chairman", "MGR": "manager", "MGRM": "managing member", "AMBR": "authorized member",
+                 "MBR": "member", "AP": "authorized person", "CEO": "ceo", "PRES": "president",
+                 "GP": "general partner", "OWNE": "owner", "VP": "vice president"}
+
+
+def sunbiz_line(line):
+    f = {k: line[a - 1:a - 1 + n].strip() for k, a, n in SUNBIZ_FIELDS}
+    fd = f["file_date"]
+    f["file_date"] = f"{fd[4:]}-{fd[:2]}-{fd[2:4]}" if re.fullmatch(r"\d{8}", fd) else ""
+    owners = []
+    for i in range(6):
+        base = 669 + i * 128
+        title, typ, name = line[base - 1:base + 3].strip(), line[base + 3:base + 4].strip(), line[base + 4:base + 46].strip()
+        if not name:
+            continue
+        if "," in name:  # "SMITH, JOHN A" -> "JOHN A SMITH"
+            last, first = name.split(",", 1)
+            name = f"{first.strip()} {last.strip()}"
+        owners.append([name, SUNBIZ_TITLES.get(title.upper(), title.lower() or "officer")])
+    if not owners and f["agent_name"] and f["agent_type"].upper() == "P":
+        owners.append([f["agent_name"], "registered agent"])
+    f["_owners"] = owners
+    return f
+
+
+def fetch_sunbiz(src, since):
+    """Florida Sunbiz daily corporate filings over the state's public SFTP server
+    (credentials published at dos.fl.gov/sunbiz/other-services/data-downloads)."""
+    import paramiko
+    start = max(since, dt.date.today() - dt.timedelta(days=src.get("max_days", 120)))
+    transport = paramiko.Transport((src["host"], int(src.get("port", 22))))
+    transport.connect(username=src["username"], password=src["password"])
+    sftp = paramiko.SFTPClient.from_transport(transport)
+    try:
+        folder = None
+        for cand in src.get("folders", ["doc/cor", "/doc/cor", "Public/doc/cor", "/Public/doc/cor"]):
+            try:
+                names = sftp.listdir(cand)
+                folder = cand
+                break
+            except IOError:
+                continue
+        if folder is None:
+            raise RuntimeError("Sunbiz: daily corporate folder not found")
+        rows = []
+        for fn in sorted(names):
+            m = re.fullmatch(r"(\d{8})c\.txt", fn, re.I)
+            if not m or dt.date(int(m.group(1)[:4]), int(m.group(1)[4:6]), int(m.group(1)[6:])) < start:
+                continue
+            with sftp.open(f"{folder}/{fn}", "rb") as fh:
+                text = fh.read().decode("cp1252", "replace")
+            for line in text.splitlines():
+                if len(line) > 600 and word_hit(line[12:204]):
+                    rows.append(sunbiz_line(line))
+        return rows
+    finally:
+        sftp.close()
+        transport.close()
+
+
+CORP_RX = re.compile(r"\b(llc|l\.l\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|trust|enterprises?|holdings?|group)\b\.?", re.I)
+ALASKA_DB = "https://www.commerce.alaska.gov/cbp/main/dbDownload/"
+
+
+def _ak_key(name):
+    return re.sub(r"[^A-Z0-9]", "", re.sub(r"\b(L\.?L\.?C|INC|CO|CORP|COMPANY|LTD)\b\.?", "", (name or "").upper()))
+
+
+def fetch_alaska_cbpl(src, since):
+    """Alaska business licenses (free daily CSV downloads from the Division of Corporations,
+    Business and Professional Licensing). Three files joined in code:
+      BusinessLicenseDownload: owners, issue date, physical address (no industry code)
+      NaicsDownload:           license number -> NAICS codes (a license can have several)
+      OfficialsDownload:       company -> its members / managers / officers
+    Keeps licenses issued since `since` whose NAICS is in src['naics'] (722515 = snack and
+    non-alcoholic beverage bars, the code most coffee shops pick) or whose name has a coffee
+    word and a food NAICS in src['food_naics']. Owners that are companies are swapped for the
+    people the officials file lists (one level of company-owns-company is followed)."""
+    keep = set(src.get("naics", ["722515"]))
+    food = set(src.get("food_naics", [])) | keep
+    codes = {}
+    for r in csv.DictReader(io.StringIO(http_text(ALASKA_DB + "NaicsDownload"))):
+        code = (r.get("NaicsCode") or "")[:6]
+        if code in food:
+            codes.setdefault((r.get("LicenseNumber") or "").strip(), []).append(
+                (code, (r.get("NaicsDescription") or "").strip()))
+    rows = []
+    for r in csv.DictReader(io.StringIO(http_text(ALASKA_DB + "BusinessLicenseDownload"))):
+        r = {(k or "").strip(): (v or "").strip() for k, v in r.items()}
+        c = codes.get(r.get("LicenseNumber"))
+        if not c:
+            continue
+        if not ({x[0] for x in c} & keep or word_hit(r.get("BusinessName"), src.get("words"))):
+            continue
+        d = parse_date(r.get("IssueDate"))
+        if not d or d < since.isoformat():
+            continue
+        if re.search(src.get("exclude_status", "^$"), r.get("Status", ""), re.I):
+            continue
+        r["IssueDate"] = d
+        r["naics"] = "; ".join(f"{a} {b}" for a, b in c)
+        r["address"] = " ".join(x for x in (r.get("PhysicalLine1"), r.get("PhysicalLine2")) if x)
+        rows.append(r)
+    if not rows:
+        return rows
+    officials = {}
+    try:
+        for o in csv.DictReader(io.StringIO(http_text(ALASKA_DB + "OfficialsDownload"))):
+            last, first = (o.get("OfficialLastOrEntityName") or "").strip(), (o.get("OfficialFirstName") or "").strip()
+            name = f"{first} {last}".strip() if first else last
+            if name:
+                officials.setdefault(_ak_key(o.get("ParentEntityName")), []).append(
+                    [name, (o.get("OfficialTitle") or "").strip().lower(), bool(first)])
+    except Exception as e:  # owners from the license file still go through
+        print(f"  alaska officials file failed: {e}")
+
+    def people(company, depth=0):
+        out = []
+        for name, role, is_person in officials.get(_ak_key(company), []):
+            if is_person:
+                out.append([name, f"{role} of {company}"])
+            elif depth == 0 and _ak_key(name) != _ak_key(company):
+                out += people(name, 1)
+        return out
+
+    for r in rows:
+        owners = []
+        for o in [x.strip() for x in r.get("Owners", "").split(";") if x.strip()]:
+            if CORP_RX.search(o):
+                found = people(o)
+                owners += found or [[o, "owner (company)"]]
+            else:
+                owners.append([re.sub(r"\s+", " ", o), "license owner"])
+        seen, r["_owners"] = set(), []
+        for n, role in owners:
+            if n.upper() not in seen:
+                seen.add(n.upper())
+                r["_owners"].append([n, role])
+    return rows
+
+
+CONNECTORS = {"socrata": fetch_socrata, "arcgis": fetch_arcgis, "ckan": fetch_ckan,
+              "csv_url": fetch_csv_url, "ri_weekly": fetch_ri_weekly, "sunbiz": fetch_sunbiz,
+              "alaska_cbpl": fetch_alaska_cbpl}
 
 
 # --------------------------------------------------------------------------
@@ -388,6 +664,9 @@ def parse_date(v):
         return dt.datetime.utcfromtimestamp(int(v) / 1000).date().isoformat()
     s = str(v)
     m = re.match(r"(\d{4})-(\d{2})-(\d{2})", s)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+    m = re.fullmatch(r"(20\d{2}|19\d{2})(\d{2})(\d{2})", s.strip())  # 20261201 (Seattle, Delaware, Sunbiz)
     if m:
         return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
     m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", s)
@@ -464,6 +743,8 @@ def normalize(src, row):
             m = re.match(r"(.*)\s+([A-Za-z.'-]+),\s*([A-Z]{2})\s+\d{5}", addr)
             if m:
                 addr, city, state = m.group(1), m.group(2), m.group(3)
+    if src.get("address_until_comma") and "," in addr:  # "1105 Massachusetts Ave, Cambridge, MA 02138"
+        addr = addr.split(",")[0].strip()
     if src.get("exclude_status") and re.search(src["exclude_status"], get(row, f.get("status")), re.I):
         return None
     name = re.sub(r",?\s*(dissolved|delinquent|withdrawn)\b.*$", "", name, flags=re.I)
@@ -512,6 +793,8 @@ CREATE TABLE IF NOT EXISTS leads (
   event_types TEXT, record_count INTEGER, match_level TEXT, chain TEXT,
   score INTEGER, first_seen TEXT, status TEXT DEFAULT 'new', notes TEXT DEFAULT '',
   open_est_start TEXT, open_est_end TEXT, open_status TEXT, open_conf TEXT, open_basis TEXT);
+CREATE TABLE IF NOT EXISTS seen_ids (
+  source_id TEXT, record_id TEXT, first_seen TEXT, PRIMARY KEY (source_id, record_id));
 CREATE TABLE IF NOT EXISTS runs (
   run_at TEXT, source_id TEXT, fetched INTEGER, matched INTEGER, error TEXT);
 """
@@ -864,6 +1147,11 @@ def cmd_run(args):
         t0 = time.time()
         try:
             rows = CONNECTORS[src["type"]](src, since)
+            if src.get("group_by"):  # one row per owner -> one row per business
+                rows = group_owner_rows(rows, src["group_by"], owner_field=src.get("owner_list_field"),
+                                        sep=src.get("owner_sep", " - "))
+            if src.get("dateless"):
+                rows = new_since_last_run(con, src, rows, now)
             matched = 0
             for row in rows:
                 rec = normalize(src, row)
@@ -891,6 +1179,28 @@ def cmd_run(args):
     n = con.execute("SELECT count(*) FROM leads").fetchone()[0]
     ind = con.execute("SELECT count(*) FROM leads WHERE chain=''").fetchone()[0]
     print(f"\n{n} leads ({ind} independent) -> {DB_FILE}\n                    -> {CSV_FILE}")
+
+
+def new_since_last_run(con, src, rows, now):
+    """For sources with no date column (e.g. Las Vegas business licenses): the first run only
+    remembers what is already there; later runs keep the records that weren't there before,
+    dated the day they first appeared."""
+    idf = src["fields"]["id"]
+    known = {r[0] for r in con.execute("SELECT record_id FROM seen_ids WHERE source_id=?", (src["id"],))}
+    first_run = not known
+    today = dt.date.today().isoformat()
+    fresh = []
+    for r in rows:
+        rid = str(r.get(idf) or "")
+        if not rid or rid in known:
+            continue
+        con.execute("INSERT OR IGNORE INTO seen_ids VALUES (?,?,?)", (src["id"], rid, now))
+        if not first_run:
+            r[src["date_field"]] = today
+            fresh.append(r)
+    if first_run:
+        print(f"  {src['id']:<28} first run: remembered {len(rows)} existing records (new ones show up from tomorrow)")
+    return fresh
 
 
 def cmd_plan(args):

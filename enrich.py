@@ -373,6 +373,15 @@ def step_owners(store, sources):
                 if key == "owner" and not is_person(v) and CORP.search(v):
                     prio_bonus -= 15
                 store.add(k, "owner", v, r["source_id"], role_prio(role) + prio_bonus, role)
+            # Sources with one row per officer/owner, folded into raw["_owners"] by leads.py
+            for pair in raw.get("_owners") or []:
+                if not isinstance(pair, (list, tuple)) or not pair or not pair[0]:
+                    continue
+                v = nice(str(pair[0]))
+                prole = (pair[1] if len(pair) > 1 else "") or "officer"
+                if not v or sim(v, lead_name) >= 0.8 or AGENT_SERVICES.search(v):
+                    continue
+                store.add(k, "owner", v, r["source_id"], role_prio(prole) + (0 if is_person(v) else -15), prole)
             for key in ("email",):
                 v = L.get(raw, f.get(key)).lower()
                 if re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", v):
@@ -505,8 +514,149 @@ def step_owners(store, sources):
     except Exception as e:
         print(f"  owners: texas lookup failed: {str(e)[:200]}")
 
+    step_company_people(store)
+
     n1 = sum(1 for k in store.found if "owner" in store.found[k])
     print(f"  owners: {n1 - n0} leads with an owner/officer name")
+
+
+# --------------------------------------------------------------------------
+# Company name -> the people behind it
+# --------------------------------------------------------------------------
+# A license or permit often names only the company ("Treehouse Coffee & Wine LLC"). Where the
+# state publishes its business registry as open data, look that company up by name and take
+# its officers / registered agent. Free (open data), cached for 60 days per name.
+def _upper_variants(name):
+    n = re.sub(r"\s+", " ", (name or "").upper()).strip()
+    out = {n, n.replace(",", ""), n.replace(".", ""), n.replace(",", "").replace(".", "")}
+    out |= {re.sub(r"\bL\.?L\.?C\.?$", "LLC", x) for x in list(out)}
+    out |= {re.sub(r" (LLC|INC|CORP|CO|LTD)$", r", \1", x) for x in list(out)}
+    out |= {re.sub(r" (INC|CORP|CO|LTD)$", r" \1.", x) for x in list(out)}
+    return {x for x in out if x}
+
+
+def _names_in(field, names):
+    vals = sorted({v for n in names for v in _upper_variants(n)})
+    return f"upper({field}) in (" + ",".join("'" + v.replace("'", "''") + "'" for v in vals) + ")"
+
+
+def _registry_people(state, names):
+    """{UPPER NAME: [[person, role], ...]} from the state's open business registry."""
+    out = {}
+
+    def put(n, person, role):
+        if person and person.strip():
+            out.setdefault(re.sub(r"\s+", " ", n.upper()).strip().replace(",", "").replace(".", ""), []).append(
+                [person.strip(), role])
+
+    for i in range(0, len(names), 25):
+        chunk = names[i:i + 25]
+        if state == "CO":
+            for x in L.http_json("https://data.colorado.gov/resource/4ykn-tg5h.json",
+                                 {"$where": _names_in("entityname", chunk), "$limit": 500,
+                                  "$select": "entityname,agentfirstname,agentlastname,agentorganizationname"}):
+                put(x.get("entityname", ""), " ".join(filter(None, [x.get("agentfirstname"), x.get("agentlastname")])),
+                    "registered agent")
+        elif state == "NY":
+            for x in L.http_json("https://data.ny.gov/resource/n9v6-gdp6.json",
+                                 {"$where": _names_in("current_entity_name", chunk), "$limit": 500,
+                                  "$select": "current_entity_name,chairman_name,registered_agent_name,dos_process_name"}):
+                put(x.get("current_entity_name", ""), x.get("chairman_name", ""), "chairman")
+                put(x.get("current_entity_name", ""), x.get("registered_agent_name", ""), "registered agent")
+                put(x.get("current_entity_name", ""), x.get("dos_process_name", ""), "process address")
+        elif state == "PA":
+            for x in L.http_json("https://data.pa.gov/resource/xvd7-5r2c.json",
+                                 {"$where": _names_in("business_name", chunk), "$limit": 500,
+                                  "$select": "business_name,first_name,last_name,party_type"}):
+                put(x.get("business_name", ""), " ".join(filter(None, [x.get("first_name"), x.get("last_name")])),
+                    (x.get("party_type") or "organizer").lower())
+        elif state == "OR":
+            for x in L.http_json("https://data.oregon.gov/resource/tckn-sxa6.json",
+                                 {"$where": _names_in("business_name", chunk), "$limit": 500,
+                                  "$select": "business_name,first_name,last_name,associated_name_type"}):
+                t = (x.get("associated_name_type") or "").lower()
+                if t and t not in ("principal place of business", "mailing address"):
+                    put(x.get("business_name", ""), " ".join(filter(None, [x.get("first_name"), x.get("last_name")])), t)
+        elif state == "CT":
+            ids = {}
+            for x in L.http_json("https://data.ct.gov/resource/n7gp-d28j.json",
+                                 {"$where": _names_in("name", chunk), "$limit": 500, "$select": "name,id"}):
+                ids[x.get("id")] = x.get("name", "")
+            if ids:
+                for x in socrata_in("data.ct.gov", "ka36-64k6", "business_id", list(ids),
+                                    select="business_id,name__c,firstname,lastname,designation"):
+                    put(ids.get(x.get("business_id"), ""),
+                        x.get("name__c") or " ".join(filter(None, [x.get("firstname"), x.get("lastname")])),
+                        (x.get("designation") or "principal").lower())
+    return out
+
+
+REGISTRY_STATES = ("CO", "NY", "PA", "OR", "CT")
+
+
+def _key(n):
+    return re.sub(r"\s+", " ", (n or "").upper()).strip().replace(",", "").replace(".", "")
+
+
+def step_company_people(store, max_names=600):
+    def has_person(k):
+        return any(is_person(v) and p >= 20 for p, v, _, _ in store.found.get(k, {}).get("owner", []))
+
+    # 1. Free, no network: people already in our own state-registry records, by company name
+    #    (e.g. a Florida food license held by an LLC whose Sunbiz filing lists its managers).
+    local = {}
+    for k, recs in store.records.items():
+        for r in recs:
+            ppl = r["raw"].get("_owners") or []
+            if ppl and r["signal"] == "business_registration":
+                local.setdefault((r["state"], _key(r["name"])), []).extend(ppl)
+    want = {}  # state -> {company key: [lead keys]}
+    hits_local = 0
+    for k, lead in store.leads.items():
+        if lead.get("chain") or has_person(k):
+            continue
+        if all(r["signal"] == "business_registration" for r in store.records.get(k, [])):
+            continue  # the lead IS a state filing: the registry already gave us what it has
+        companies = {v for _, v, _, _ in store.found.get(k, {}).get("owner", []) if CORP.search(v or "")}
+        companies |= {n for n in [lead.get("name")] + (lead.get("alt_names") or "").split("; ") if CORP.search(n or "")}
+        for c in companies:
+            ppl = local.get((lead.get("state"), _key(c)))
+            if ppl:
+                for name, role in ppl:
+                    v = nice(name)
+                    if v and is_person(v) and not AGENT_SERVICES.search(v):
+                        store.add(k, "owner", v, "state_filing_by_company_name", role_prio(role) - 5,
+                                  f"{role} of {nice(c)}")
+                hits_local += 1
+            elif lead.get("state") in REGISTRY_STATES:
+                want.setdefault(lead["state"], {}).setdefault(_key(c), []).append(k)
+
+    # 2. The state's open registry, by exact company name (cached 60 days per name)
+    hits_remote = 0
+    budget = max_names
+    for state, by_name in want.items():
+        names = sorted(by_name)[:budget]
+        budget -= len(names)
+        if not names:
+            continue
+        try:
+            got = cached_lookup(store, f"registry_people_{state}", names,
+                                lambda ks, st=state: _registry_people(st, ks))
+        except Exception as e:
+            print(f"  owners: {state} registry lookup failed: {str(e)[:150]}")
+            continue
+        for n in names:
+            ppl = got.get(n) or []
+            for k in by_name[n]:
+                for name, role in ppl:
+                    v = nice(name)
+                    if v and is_person(v) and not AGENT_SERVICES.search(v):
+                        store.add(k, "owner", v, "state_registry_by_company_name", role_prio(role) - 5,
+                                  f"{role} of {nice(n)}")
+                if ppl:
+                    hits_remote += 1
+    print(f"  owners: company name -> people: {hits_local} from our own filings, {hits_remote} from state registries "
+          f"({sum(len(v) for v in want.values())} company names looked up)")
 
 
 def _group(rows, key, fn):

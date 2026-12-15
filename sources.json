@@ -1149,6 +1149,354 @@
         ]
       },
       "_note": "Early signal with no shop name: the lead is named from the template and merges with the shop's license or inspection at the same address when that arrives. Contacts include the property owner, contractors and architects, so names from here are ranked low."
+    },
+    {
+      "id": "fl_dbpr_new_food_licenses",
+      "jurisdiction": "Florida (state food licenses)",
+      "state": "FL",
+      "level": "state",
+      "type": "csv_url",
+      "url": "https://www2.myfloridalicense.com/sto/file_download/extracts/newfood.csv",
+      "portal_url": "https://www2.myfloridalicense.com/hotels-restaurants/public-records/",
+      "signal": "new_food_permit",
+      "event_label": "New food service license approved (Florida DBPR)",
+      "date_field": "Application Approval Date",
+      "filter_fields": [
+        "Business Name",
+        "Licensee Name"
+      ],
+      "_note": "Every food service license approved since July 1 (the state's fiscal year). Licensee is usually the LLC; enrich.py looks for its officers in the Sunbiz filings.",
+      "fields": {
+        "id": "License Number|Application Number",
+        "name": "Business Name",
+        "alt_name": "Licensee Name",
+        "owner_org": "Licensee Name",
+        "address": "Location Street Address",
+        "city": "Location City",
+        "state": "Location State Code",
+        "zip": "Location Zip Code",
+        "phone": "Primary Phone Number|Secondary Phone Number",
+        "event_type": "Application Type",
+        "date": "Application Approval Date"
+      }
+    },
+    {
+      "id": "fl_sunbiz_daily_filings",
+      "jurisdiction": "Florida (state)",
+      "state": "FL",
+      "level": "state",
+      "type": "sunbiz",
+      "host": "sftp.floridados.gov",
+      "username": "Public",
+      "password": "PubAccess1845!",
+      "_credentials_note": "Public login published by the Florida Department of State for its free bulk data: https://dos.fl.gov/sunbiz/other-services/data-downloads/",
+      "max_days": 120,
+      "portal_url": "https://dos.fl.gov/sunbiz/other-services/data-downloads/daily-data/",
+      "signal": "business_registration",
+      "date_field": "file_date",
+      "drop_unless_state": "FL",
+      "fields": {
+        "id": "number",
+        "name": "name",
+        "address": "address1",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "event_type": "filing_type",
+        "status": "status",
+        "date": "file_date"
+      }
+    },
+    {
+      "id": "ri_new_entities_weekly",
+      "jurisdiction": "Rhode Island (state)",
+      "state": "RI",
+      "level": "state",
+      "type": "ri_weekly",
+      "url": "https://business.sos.ri.gov/corp/WeeklyCorpExport/WeeklyCorpExportList.asp",
+      "portal_url": "https://business.sos.ri.gov/corp/WeeklyCorpExport/WeeklyCorpExportList.asp",
+      "signal": "business_registration",
+      "date_field": "incorp_dt",
+      "fields": {
+        "id": "corp_id",
+        "name": "corp_name",
+        "alt_name": "elected_name",
+        "address": "agent_street",
+        "city": "agent_city",
+        "state": "agent_state",
+        "zip": "agent_zip",
+        "category": "purpose",
+        "event_type": "chapter",
+        "date": "incorp_dt"
+      }
+    },
+    {
+      "id": "delaware_trade_names",
+      "jurisdiction": "Delaware (state trade names)",
+      "state": "DE",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.delaware.gov",
+      "dataset": "i7m4-42sn",
+      "portal_url": "https://data.delaware.gov/d/i7m4-42sn",
+      "signal": "business_registration",
+      "event_label": "Trade name registered",
+      "date_field": "formation_date__c",
+      "date_format": "yyyymmdd",
+      "filter_fields": [
+        "trade_name__c"
+      ],
+      "owner_role": "owner (trade name affiant)",
+      "fields": {
+        "id": "assignedfilingid__c",
+        "name": "trade_name__c",
+        "owner": "affiant_name__c",
+        "owner_org": "owner_company__c",
+        "phone": "phone_number__c",
+        "address": "streetaddressline1__c",
+        "city": "city__c",
+        "state": "state__c",
+        "zip": "zip__c",
+        "category": "business_nature__c",
+        "date": "formation_date__c"
+      }
+    },
+    {
+      "id": "sf_registered_businesses",
+      "jurisdiction": "San Francisco, CA",
+      "state": "CA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.sf.gov",
+      "dataset": "g8m3-pdis",
+      "portal_url": "https://data.sfgov.org/d/g8m3-pdis",
+      "signal": "new_business_license",
+      "event_label": "New business location registered",
+      "date_field": "location_start_date",
+      "filter_fields": [
+        "dba_name",
+        "ownership_name"
+      ],
+      "fields": {
+        "id": "uniqueid",
+        "name": "dba_name",
+        "alt_name": "ownership_name",
+        "owner_org": "ownership_name",
+        "address": "full_business_address",
+        "city": "city",
+        "state": "state",
+        "zip": "business_zip",
+        "category": [
+          "self_reported_naics_code",
+          "lic_code_description"
+        ],
+        "date": "location_start_date"
+      }
+    },
+    {
+      "id": "seattle_business_licenses",
+      "jurisdiction": "Seattle, WA",
+      "state": "WA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "cos-data.seattle.gov",
+      "dataset": "wnbq-64tb",
+      "portal_url": "https://cos-data.seattle.gov/d/wnbq-64tb",
+      "signal": "new_business_license",
+      "event_label": "Business license tax certificate started",
+      "date_field": "license_start_date",
+      "date_format": "yyyymmdd",
+      "filter_fields": [
+        "trade_name",
+        "business_legal_name"
+      ],
+      "fields": {
+        "id": "city_account_number",
+        "name": "trade_name",
+        "alt_name": "business_legal_name",
+        "owner_org": "business_legal_name",
+        "address": "street_address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "phone": "business_phone",
+        "category": [
+          "naics_code",
+          "naics_description"
+        ],
+        "event_type": "ownership_type",
+        "date": "license_start_date"
+      }
+    },
+    {
+      "id": "boston_food_licenses",
+      "jurisdiction": "Boston, MA",
+      "state": "MA",
+      "level": "city",
+      "type": "ckan",
+      "url": "https://data.boston.gov",
+      "resource": "f1e13724-284d-478c-b8bc-ef042aa5b70b",
+      "portal_url": "https://data.boston.gov/dataset/active-food-establishment-licenses",
+      "signal": "new_food_permit",
+      "event_label": "Food establishment license added",
+      "date_field": "license_add_dt_tm",
+      "filter_fields": [
+        "businessname",
+        "dbaname"
+      ],
+      "fields": {
+        "id": [
+          "property_id",
+          "businessname"
+        ],
+        "name": "businessname",
+        "alt_name": "dbaname",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "phone": "dayphn_cleaned",
+        "category": "descript",
+        "status": "licstatus",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "license_add_dt_tm"
+      }
+    },
+    {
+      "id": "cambridge_food_permits",
+      "jurisdiction": "Cambridge, MA",
+      "state": "MA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cambridgema.gov",
+      "dataset": "iect-ma2e",
+      "portal_url": "https://data.cambridgema.gov/d/iect-ma2e",
+      "signal": "new_food_permit",
+      "event_label": "Food establishment permit (new business)",
+      "date_field": "applicant_submit_date",
+      "extra_where": "permit_for_existing_business = 'No'",
+      "filter_fields": [
+        "business_name",
+        "dba"
+      ],
+      "default_city": "Cambridge",
+      "address_until_comma": true,
+      "owner_role": "permit applicant",
+      "fields": {
+        "id": "id",
+        "name": "dba|business_name",
+        "alt_name": "business_name",
+        "owner": "applicant_name",
+        "owner_org": "business_name",
+        "address": "full_address",
+        "zip": "",
+        "lat": "latitude",
+        "lon": "longitude",
+        "event_type": "permit_type",
+        "date": "applicant_submit_date"
+      }
+    },
+    {
+      "id": "somerville_food_licenses",
+      "jurisdiction": "Somerville, MA",
+      "state": "MA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.somervillema.gov",
+      "dataset": "nneb-s3f7",
+      "portal_url": "https://data.somervillema.gov/d/nneb-s3f7",
+      "signal": "new_food_permit",
+      "event_label": "Food establishment license issued",
+      "date_field": "issue_date",
+      "date_format": "iso_text",
+      "extra_where": "application_type = 'Food Establishment' AND application_subtype not in ('School Kitchen','Tobacco and Nicotine Delivery Only','Mobile')",
+      "filter_fields": [
+        "project_description_or_business_name",
+        "applicant_company_name"
+      ],
+      "default_city": "Somerville",
+      "address_until_comma": true,
+      "fields": {
+        "id": "application_number",
+        "name": "project_description_or_business_name",
+        "alt_name": "applicant_company_name",
+        "owner_org": "applicant_company_name",
+        "address": "application_address",
+        "lat": "application_latitude",
+        "lon": "application_longitude",
+        "event_type": "application_subtype",
+        "status": "status",
+        "date": "issue_date"
+      }
+    },
+    {
+      "id": "las_vegas_business_licenses",
+      "jurisdiction": "Las Vegas area, NV",
+      "state": "NV",
+      "level": "city",
+      "type": "arcgis",
+      "url": "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/Business_Licenses_OpenData/FeatureServer/0",
+      "portal_url": "https://opendataportal-lasvegas.opendata.arcgis.com/datasets/lasvegas::clv-business-licenses",
+      "signal": "new_business_license",
+      "event_label": "New business license (first seen)",
+      "dateless": true,
+      "date_field": "_first_seen_date",
+      "_note": "No date column: the first run remembers every license; later runs keep licenses that weren't there before. One row per owner, folded by license number.",
+      "group_by": "License__",
+      "owner_list_field": "Owner_and_Owner_Title",
+      "filter_fields": [
+        "Business_Name"
+      ],
+      "default_city": "Las Vegas",
+      "exclude_status": "closed|inactive|revoked",
+      "fields": {
+        "id": "License__",
+        "name": "Business_Name",
+        "address": "Address",
+        "zip": "Zip_Code",
+        "phone": "Phone",
+        "category": "Type_of_Business",
+        "status": "Status",
+        "date": "_first_seen_date"
+      }
+    },
+    {
+      "id": "alaska_business_licenses",
+      "jurisdiction": "Alaska (state)",
+      "state": "AK",
+      "level": "state",
+      "type": "alaska_cbpl",
+      "portal_url": "https://www.commerce.alaska.gov/cbp/main/",
+      "signal": "new_business_license",
+      "event_label": "Alaska business license issued",
+      "date_field": "IssueDate",
+      "naics": [
+        "722515"
+      ],
+      "food_naics": [
+        "722513",
+        "722511",
+        "722330",
+        "311811",
+        "445298"
+      ],
+      "exclude_status": "inactive|lapsed|expired|surrender",
+      "_note": "Three free daily CSVs joined by license number. Keeps NAICS 722515 (snack and non-alcoholic beverage bars, where most coffee shops file) plus other food codes whose name has a coffee word. Company owners are swapped for their members and managers from the officials file.",
+      "filter_fields": [
+        "BusinessName"
+      ],
+      "fields": {
+        "id": "LicenseNumber",
+        "name": "BusinessName",
+        "address": "address",
+        "city": "PhysicalCity",
+        "state": "PhysicalState",
+        "zip": "PhysicalZip",
+        "category": "naics",
+        "status": "Status",
+        "date": "IssueDate"
+      }
     }
   ]
 }
