@@ -207,6 +207,7 @@ Owner matching before export (`enrich.py`, owners step):
 | Boston food establishment licenses | `ckan` | License date, phone |
 | Cambridge food permits (new businesses only) | `socrata` | Applicant name |
 | Somerville food licenses | `socrata` | Applicant company |
+| Alaska business licenses (statewide) | `alaska_cbpl` | Three free daily state CSVs joined by license number: owners, issue date, address, NAICS code, and the members/managers behind company owners |
 | Las Vegas area business licenses | `arcgis`, `dateless` | Owners with titles, phone. No date column: the first run remembers what exists, later runs keep what is new |
 
 Source options added: `date_format` (`yyyymmdd`, `iso_text`), `dateless`, `group_by` + `owner_list_field`

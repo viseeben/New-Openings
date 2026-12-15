@@ -544,8 +544,90 @@ def fetch_sunbiz(src, since):
         transport.close()
 
 
+CORP_RX = re.compile(r"\b(llc|l\.l\.c|inc|corp|corporation|company|co|ltd|lp|llp|pllc|trust|enterprises?|holdings?|group)\b\.?", re.I)
+ALASKA_DB = "https://www.commerce.alaska.gov/cbp/main/dbDownload/"
+
+
+def _ak_key(name):
+    return re.sub(r"[^A-Z0-9]", "", re.sub(r"\b(L\.?L\.?C|INC|CO|CORP|COMPANY|LTD)\b\.?", "", (name or "").upper()))
+
+
+def fetch_alaska_cbpl(src, since):
+    """Alaska business licenses (free daily CSV downloads from the Division of Corporations,
+    Business and Professional Licensing). Three files joined in code:
+      BusinessLicenseDownload: owners, issue date, physical address (no industry code)
+      NaicsDownload:           license number -> NAICS codes (a license can have several)
+      OfficialsDownload:       company -> its members / managers / officers
+    Keeps licenses issued since `since` whose NAICS is in src['naics'] (722515 = snack and
+    non-alcoholic beverage bars, the code most coffee shops pick) or whose name has a coffee
+    word and a food NAICS in src['food_naics']. Owners that are companies are swapped for the
+    people the officials file lists (one level of company-owns-company is followed)."""
+    keep = set(src.get("naics", ["722515"]))
+    food = set(src.get("food_naics", [])) | keep
+    codes = {}
+    for r in csv.DictReader(io.StringIO(http_text(ALASKA_DB + "NaicsDownload"))):
+        code = (r.get("NaicsCode") or "")[:6]
+        if code in food:
+            codes.setdefault((r.get("LicenseNumber") or "").strip(), []).append(
+                (code, (r.get("NaicsDescription") or "").strip()))
+    rows = []
+    for r in csv.DictReader(io.StringIO(http_text(ALASKA_DB + "BusinessLicenseDownload"))):
+        r = {(k or "").strip(): (v or "").strip() for k, v in r.items()}
+        c = codes.get(r.get("LicenseNumber"))
+        if not c:
+            continue
+        if not ({x[0] for x in c} & keep or word_hit(r.get("BusinessName"), src.get("words"))):
+            continue
+        d = parse_date(r.get("IssueDate"))
+        if not d or d < since.isoformat():
+            continue
+        if re.search(src.get("exclude_status", "^$"), r.get("Status", ""), re.I):
+            continue
+        r["IssueDate"] = d
+        r["naics"] = "; ".join(f"{a} {b}" for a, b in c)
+        r["address"] = " ".join(x for x in (r.get("PhysicalLine1"), r.get("PhysicalLine2")) if x)
+        rows.append(r)
+    if not rows:
+        return rows
+    officials = {}
+    try:
+        for o in csv.DictReader(io.StringIO(http_text(ALASKA_DB + "OfficialsDownload"))):
+            last, first = (o.get("OfficialLastOrEntityName") or "").strip(), (o.get("OfficialFirstName") or "").strip()
+            name = f"{first} {last}".strip() if first else last
+            if name:
+                officials.setdefault(_ak_key(o.get("ParentEntityName")), []).append(
+                    [name, (o.get("OfficialTitle") or "").strip().lower(), bool(first)])
+    except Exception as e:  # owners from the license file still go through
+        print(f"  alaska officials file failed: {e}")
+
+    def people(company, depth=0):
+        out = []
+        for name, role, is_person in officials.get(_ak_key(company), []):
+            if is_person:
+                out.append([name, f"{role} of {company}"])
+            elif depth == 0 and _ak_key(name) != _ak_key(company):
+                out += people(name, 1)
+        return out
+
+    for r in rows:
+        owners = []
+        for o in [x.strip() for x in r.get("Owners", "").split(";") if x.strip()]:
+            if CORP_RX.search(o):
+                found = people(o)
+                owners += found or [[o, "owner (company)"]]
+            else:
+                owners.append([re.sub(r"\s+", " ", o), "license owner"])
+        seen, r["_owners"] = set(), []
+        for n, role in owners:
+            if n.upper() not in seen:
+                seen.add(n.upper())
+                r["_owners"].append([n, role])
+    return rows
+
+
 CONNECTORS = {"socrata": fetch_socrata, "arcgis": fetch_arcgis, "ckan": fetch_ckan,
-              "csv_url": fetch_csv_url, "ri_weekly": fetch_ri_weekly, "sunbiz": fetch_sunbiz}
+              "csv_url": fetch_csv_url, "ri_weekly": fetch_ri_weekly, "sunbiz": fetch_sunbiz,
+              "alaska_cbpl": fetch_alaska_cbpl}
 
 
 # --------------------------------------------------------------------------

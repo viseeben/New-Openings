@@ -1460,6 +1460,43 @@
         "status": "Status",
         "date": "_first_seen_date"
       }
+    },
+    {
+      "id": "alaska_business_licenses",
+      "jurisdiction": "Alaska (state)",
+      "state": "AK",
+      "level": "state",
+      "type": "alaska_cbpl",
+      "portal_url": "https://www.commerce.alaska.gov/cbp/main/",
+      "signal": "new_business_license",
+      "event_label": "Alaska business license issued",
+      "date_field": "IssueDate",
+      "naics": [
+        "722515"
+      ],
+      "food_naics": [
+        "722513",
+        "722511",
+        "722330",
+        "311811",
+        "445298"
+      ],
+      "exclude_status": "inactive|lapsed|expired|surrender",
+      "_note": "Three free daily CSVs joined by license number. Keeps NAICS 722515 (snack and non-alcoholic beverage bars, where most coffee shops file) plus other food codes whose name has a coffee word. Company owners are swapped for their members and managers from the officials file.",
+      "filter_fields": [
+        "BusinessName"
+      ],
+      "fields": {
+        "id": "LicenseNumber",
+        "name": "BusinessName",
+        "address": "address",
+        "city": "PhysicalCity",
+        "state": "PhysicalState",
+        "zip": "PhysicalZip",
+        "category": "naics",
+        "status": "Status",
+        "date": "IssueDate"
+      }
     }
   ]
 }
