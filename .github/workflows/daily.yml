@@ -37,6 +37,10 @@ jobs:
 
       # The database lives on the `data` branch (one commit, overwritten each run),
       # so first_seen dates carry over from day to day without bloating git history.
+      # paramiko: Florida's free daily business filings come over SFTP
+      - name: Install Python packages
+        run: pip install paramiko
+
       - name: Restore database
         run: |
           if git fetch --depth=1 origin data; then

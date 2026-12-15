@@ -138,7 +138,8 @@ footer table{font-size:12px}
     <option value="score:-1">Sort: score</option><option value="open_est_start:1">Sort: soonest opening</option><option value="first_event_date:-1">Sort: newest event</option>
     <option value="first_seen:-1">Sort: newest found</option><option value="name:1">Sort: name</option><option value="city:1">Sort: city</option>
   </select>
-  <button id="csv" title="Downloads exactly the leads you're looking at, for example to upload to Clay">Download CSV</button>
+  <button id="csv" title="Downloads exactly the leads you're looking at, with every column">Download CSV</button>
+  <button id="clayCsv" title="Downloads the leads you're looking at with the exact column names of the Clay table (Shop Name, Owner Full Name, Owning Company (from filing)...), ready for Import from CSV">Download for Clay</button>
 </div>
 <div class="views" id="views"></div></div>
 <div id="tip"></div>
@@ -483,6 +484,15 @@ function csv(){
   a.download=`coffee_leads_${new Date().toISOString().slice(0,10)}.csv`; a.click();
 }
 
+function clayCsv(){
+  const cols=(META&&META.clay_cols)||[];
+  if(!cols.length){ alert("The Clay columns aren't in this data yet. They appear after the next daily run."); return; }
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[cols.map(q).join(",")].concat(view.map(l=>cols.map(c=>q(l["clay:"+c])).join(",")));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));
+  a.download=`clay_import_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+}
+
 fetch("leads.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{
   META=j;
   DATA=j.rows.map(r=>{const o={}; j.cols.forEach((c,i)=>o[c]=r[i]); o.score=+o.score||0; o.record_count=+o.record_count||0;
@@ -541,6 +551,7 @@ $("body").addEventListener("input",e=>{const k=e.target.dataset.key; if(k&&e.tar
 $("sortSel").addEventListener("change",e=>{const [k,d]=e.target.value.split(":"); sort={k,dir:+d}; apply();});
 $("more").addEventListener("click",()=>{shown+=PAGE; render();});
 $("csv").addEventListener("click",csv);
+$("clayCsv").addEventListener("click",clayCsv);
 </script>
 </body>
 </html>

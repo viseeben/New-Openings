@@ -174,6 +174,44 @@ When adding a source, map an owner / applicant / registrant column to
 `fields.owner` (and a company name to `fields.owner_org`, an email to
 `fields.email`) and set `"owner_role"` on the source, e.g. `"applicant"`.
 
+## Sending leads to Clay (Dec 2026)
+
+`export_site.py` writes the Clay columns for every lead, with the exact names of the Clay table
+(`Shop Name`, `Owner First Name`, `Owner Last Name`, `Owner Full Name`, `Owner Role (from filing)`,
+`Owning Company (from filing)`, `Address`, `City`, `State`, `ZIP`, `Email Already Known`, `Est. Opening`,
+`Record That Found It`, `Record Date`, `Score`), plus new optional columns: `Phone Already Known`,
+`Instagram Already Known`, `Website Already Known`, `Opening Status`, `Enrich Path`, `Owner Found At`, `Lead Key`.
+
+- **Download for Clay** on the page exports exactly the leads on screen with those columns.
+- `clay_export.csv` on the site is every independent Upcoming / Opening now lead, rebuilt each day.
+- `Enrich Path` says what Clay has to do: `1` a person is on file (verify, then find phone/email),
+  `2` only a company is on file (find the person behind it), `3` only the shop name and address.
+
+Owner matching before export (`enrich.py`, owners step):
+1. Owners straight from the record (owner / applicant / affiant / officer fields, and one-row-per-officer
+   sources folded into `_owners`).
+2. Company name -> people: when a lead only names a company, look for that company first in our own
+   state filings (free, no network), then in the state's open business registry by exact name
+   (Colorado, New York, Pennsylvania, Oregon, Connecticut; open data, cached 60 days per name).
+
+## New sources (Dec 2026)
+
+| Source | Type | What it adds |
+|---|---|---|
+| Florida DBPR new food service licenses | `csv_url` | Every food license approved since July 1, statewide: shop, location, phone, licensee |
+| Florida Sunbiz daily filings | `sunbiz` (SFTP) | New LLCs/corporations with up to six officers; the state's published public login |
+| Rhode Island weekly new entities | `ri_weekly` | New entities with officers (or the registered agent) |
+| Delaware trade names | `socrata` | Trade name, owner (affiant), phone |
+| San Francisco registered business locations | `socrata` | New locations, owner or company, NAICS |
+| Seattle business licenses | `socrata` | Start date, legal name, phone |
+| Boston food establishment licenses | `ckan` | License date, phone |
+| Cambridge food permits (new businesses only) | `socrata` | Applicant name |
+| Somerville food licenses | `socrata` | Applicant company |
+| Las Vegas area business licenses | `arcgis`, `dateless` | Owners with titles, phone. No date column: the first run remembers what exists, later runs keep what is new |
+
+Source options added: `date_format` (`yyyymmdd`, `iso_text`), `dateless`, `group_by` + `owner_list_field`
+(one row per owner), `address_until_comma`.
+
 ## Database
 
 - `leads`: one row per business location. Key columns: `name`, `address`,
