@@ -1,1466 +1,1465 @@
 {
- "_doc": "One entry per dataset. See README.md for every key. signal = what kind of opening evidence the record is (drives the score). Optional per source: fields.open_date (a real opening / first-sales date) and opening = {lo, hi, conf, basis} to override the default opening-window rule for its signal.",
- "sources": [
-  {
-   "id": "chicago_food_license_inspections",
-   "jurisdiction": "Chicago, IL",
-   "state": "IL",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.cityofchicago.org",
-   "dataset": "4ijn-s7e5",
-   "portal_url": "https://data.cityofchicago.org/d/4ijn-s7e5",
-   "signal": "pre_opening_inspection",
-   "date_field": "inspection_date",
-   "extra_where": "inspection_type = 'License'",
-   "filter_fields": [
-    "dba_name",
-    "aka_name",
-    "facility_type"
-   ],
-   "fields": {
-    "id": "inspection_id",
-    "name": "dba_name",
-    "alt_name": "aka_name",
-    "address": "address",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "category": "facility_type",
-    "event_type": "inspection_type",
-    "status": "results",
-    "lat": "latitude",
-    "lon": "longitude",
-    "date": "inspection_date",
-    "license": "license_"
-   }
-  },
-  {
-   "id": "chicago_new_business_licenses",
-   "jurisdiction": "Chicago, IL",
-   "state": "IL",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.cityofchicago.org",
-   "dataset": "r5kz-chrr",
-   "portal_url": "https://data.cityofchicago.org/d/r5kz-chrr",
-   "signal": "new_business_license",
-   "date_field": "license_start_date",
-   "extra_where": "application_type = 'ISSUE'",
-   "filter_fields": [
-    "doing_business_as_name",
-    "legal_name"
-   ],
-   "fields": {
-    "id": "license_id",
-    "name": "doing_business_as_name",
-    "alt_name": "legal_name",
-    "address": "address",
-    "city": "city",
-    "state": "state",
-    "zip": "zip_code",
-    "category": "business_activity",
-    "event_type": "license_description",
-    "status": "license_status",
-    "lat": "latitude",
-    "lon": "longitude",
-    "date": "license_start_date",
-    "account": "account_number"
-   },
-   "exclude_status": "^(REV|INQ)$"
-  },
-  {
-   "id": "nyc_prepermit_inspections",
-   "jurisdiction": "New York City, NY",
-   "state": "NY",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.cityofnewyork.us",
-   "dataset": "43nn-pn8j",
-   "portal_url": "https://data.cityofnewyork.us/d/43nn-pn8j",
-   "signal": "pre_opening_inspection",
-   "date_field": "inspection_date",
-   "extra_where": "inspection_type like 'Pre-permit%'",
-   "filter_fields": [
-    "dba",
-    "cuisine_description"
-   ],
-   "fields": {
-    "id": "camis",
-    "name": "dba",
-    "address": [
-     "building",
-     "street"
-    ],
-    "city": "boro",
-    "zip": "zipcode",
-    "phone": "phone",
-    "category": "cuisine_description",
-    "event_type": "inspection_type",
-    "lat": "latitude",
-    "lon": "longitude",
-    "date": "inspection_date"
-   }
-  },
-  {
-   "id": "la_new_business_tax_registrations",
-   "jurisdiction": "Los Angeles, CA",
-   "state": "CA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.lacity.org",
-   "dataset": "6rrh-rzua",
-   "portal_url": "https://data.lacity.org/d/6rrh-rzua",
-   "signal": "new_business_license",
-   "event_label": "Business tax registration (location start)",
-   "date_field": "location_start_date",
-   "filter_fields": [
-    "dba_name",
-    "business_name",
-    "primary_naics_description"
-   ],
-   "words_note": "NAICS 722515 = Snack and Nonalcoholic Beverage Bars, caught via primary_naics_description",
-   "fields": {
-    "id": "location_account",
-    "name": "dba_name",
-    "alt_name": "business_name",
-    "address": "street_address",
-    "city": "city",
-    "zip": "zip_code",
-    "category": "primary_naics_description",
-    "date": "location_start_date"
-   },
-   "opening": {
-    "lo": -14,
-    "hi": 30,
-    "conf": "medium",
-    "basis": "LA business tax registration start date for this location (some are future, planned dates)."
-   }
-  },
-  {
-   "id": "austin_first_inspections",
-   "jurisdiction": "Austin, TX",
-   "state": "TX",
-   "level": "city",
-   "type": "socrata",
-   "mode": "first_appearance",
-   "domain": "data.austintexas.gov",
-   "dataset": "ecmv-9xxi",
-   "portal_url": "https://data.austintexas.gov/d/ecmv-9xxi",
-   "signal": "new_food_permit",
-   "event_label": "First health inspection on record",
-   "default_city": "Austin",
-   "date_field": "inspection_date",
-   "group_fields": [
-    "facility_id",
-    "restaurant_name",
-    "address",
-    "zip_code"
-   ],
-   "filter_fields": [
-    "restaurant_name"
-   ],
-   "fields": {
-    "id": "facility_id",
-    "name": "restaurant_name",
-    "address": "address",
-    "zip": "zip_code",
-    "date": "first_date"
-   },
-   "address_has_city": true
-  },
-  {
-   "id": "cincinnati_first_inspections",
-   "jurisdiction": "Cincinnati, OH",
-   "state": "OH",
-   "level": "city",
-   "type": "socrata",
-   "mode": "first_appearance",
-   "domain": "data.cincinnati-oh.gov",
-   "dataset": "rg6p-b3h3",
-   "portal_url": "https://data.cincinnati-oh.gov/d/rg6p-b3h3",
-   "signal": "new_food_permit",
-   "event_label": "First food-safety inspection for this license",
-   "date_field": "action_date",
-   "group_fields": [
-    "license_no",
-    "business_name",
-    "address",
-    "city",
-    "postal_code",
-    "phone_number"
-   ],
-   "filter_fields": [
-    "business_name"
-   ],
-   "fields": {
-    "id": "license_no",
-    "name": "business_name",
-    "address": "address",
-    "city": "city",
-    "zip": "postal_code",
-    "phone": "phone_number",
-    "date": "first_date"
-   }
-  },
-  {
-   "id": "ct_business_registrations",
-   "jurisdiction": "Connecticut (state)",
-   "state": "CT",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.ct.gov",
-   "dataset": "n7gp-d28j",
-   "portal_url": "https://data.ct.gov/d/n7gp-d28j",
-   "signal": "business_registration",
-   "date_field": "date_registration",
-   "filter_fields": [
-    "name",
-    "naics_code"
-   ],
-   "fields": {
-    "id": "accountnumber",
-    "name": "name",
-    "address": "billingstreet",
-    "city": "billingcity",
-    "state": "billingstate",
-    "zip": "billingpostalcode",
-    "category": "naics_code",
-    "event_type": "business_type",
-    "status": "status",
-    "date": "date_registration",
-    "biz_id": "id",
-    "email": "business_email_address"
-   },
-   "exclude_status": "dissolved|revoked|withdrawn|forfeited|cancelled"
-  },
-  {
-   "id": "colorado_business_entities",
-   "jurisdiction": "Colorado (state)",
-   "state": "CO",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.colorado.gov",
-   "dataset": "4ykn-tg5h",
-   "portal_url": "https://data.colorado.gov/d/4ykn-tg5h",
-   "signal": "business_registration",
-   "date_field": "entityformdate",
-   "drop_unless_state": "CO",
-   "filter_fields": [
-    "entityname"
-   ],
-   "fields": {
-    "id": "entityid",
-    "name": "entityname",
-    "address": "principaladdress1",
-    "city": "principalcity",
-    "state": "principalstate",
-    "zip": "principalzipcode",
-    "event_type": "entitytype",
-    "status": "entitystatus",
-    "date": "entityformdate",
-    "owner": [
-     "agentfirstname",
-     "agentlastname"
-    ],
-    "owner_org": "agentorganizationname"
-   },
-   "exclude_status": "dissolved|withdrawn|expired|administratively",
-   "owner_role": "registered agent"
-  },
-  {
-   "id": "ny_state_new_corporations",
-   "jurisdiction": "New York (state)",
-   "state": "NY",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.ny.gov",
-   "dataset": "n9v6-gdp6",
-   "portal_url": "https://data.ny.gov/d/n9v6-gdp6",
-   "signal": "business_registration",
-   "date_field": "initial_dos_filing_date",
-   "filter_fields": [
-    "current_entity_name"
-   ],
-   "fields": {
-    "id": "dos_id",
-    "name": "current_entity_name",
-    "address": "location_address_1|dos_process_address_1",
-    "city": "location_city|dos_process_city",
-    "state": "location_state|dos_process_state",
-    "zip": "location_zip|dos_process_zip",
-    "event_type": "entity_type",
-    "date": "initial_dos_filing_date",
-    "owner": "chairman_name|dos_process_name",
-    "owner_org": "registered_agent_name"
-   },
-   "_note": "Address is usually the service-of-process address, often the owner or an agent",
-   "owner_role": "chairman / process contact"
-  },
-  {
-   "id": "oregon_new_businesses",
-   "jurisdiction": "Oregon (state)",
-   "state": "OR",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.oregon.gov",
-   "dataset": "esjy-u4fc",
-   "portal_url": "https://data.oregon.gov/d/esjy-u4fc",
-   "signal": "business_registration",
-   "date_field": "registry_date",
-   "filter_fields": [
-    "business_name"
-   ],
-   "_note": "Rolling dataset: only last month's registrations. Run monthly to accumulate.",
-   "fields": {
-    "id": "registry_number",
-    "name": "business_name",
-    "address": "address_",
-    "city": "city",
-    "state": "state",
-    "zip": "zip_code",
-    "event_type": "entity_type",
-    "date": "registry_date"
-   }
-  },
-  {
-   "id": "texas_new_franchise_taxpayers",
-   "jurisdiction": "Texas (state)",
-   "state": "TX",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.texas.gov",
-   "dataset": "9cir-efmm",
-   "portal_url": "https://data.texas.gov/d/9cir-efmm",
-   "signal": "business_registration",
-   "date_field": "responsibility_beginning_date",
-   "filter_fields": [
-    "taxpayer_name"
-   ],
-   "fields": {
-    "id": "taxpayer_number",
-    "name": "taxpayer_name",
-    "address": "taxpayer_address",
-    "city": "taxpayer_city",
-    "state": "taxpayer_state",
-    "zip": "taxpayer_zip",
-    "date": "responsibility_beginning_date"
-   },
-   "drop_unless_state": "TX",
-   "_note": "taxpayer_address is the mailing address; often the owner, not the shop"
-  },
-  {
-   "id": "montgomery_md_preopening_inspections",
-   "jurisdiction": "Montgomery County, MD",
-   "state": "MD",
-   "level": "county",
-   "type": "socrata",
-   "domain": "data.montgomerycountymd.gov",
-   "dataset": "dkrp-gr48",
-   "portal_url": "https://data.montgomerycountymd.gov/d/dkrp-gr48",
-   "signal": "pre_opening_inspection",
-   "date_field": "inspection_start_date",
-   "filter_fields": [
-    "business_name"
-   ],
-   "extra_where": "inspection_type like '%Pre-Opening%'",
-   "_note": "One row per checklist item; rows collapse on inspection_number.",
-   "fields": {
-    "id": "inspection_number",
-    "name": "business_name",
-    "owner": "owner",
-    "address": "address",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "category": "business_type",
-    "event_type": "inspection_type",
-    "status": "status",
-    "date": "inspection_start_date"
-   }
-  },
-  {
-   "id": "pa_new_business_filings",
-   "jurisdiction": "Pennsylvania (state)",
-   "state": "PA",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.pa.gov",
-   "dataset": "xvd7-5r2c",
-   "portal_url": "https://data.pa.gov/d/xvd7-5r2c",
-   "signal": "business_registration",
-   "date_field": "creationdate",
-   "filter_fields": [
-    "business_name"
-   ],
-   "drop_unless_state": "PA",
-   "_note": "One row per organizer/incorporator; owner = the person who filed.",
-   "fields": {
-    "id": "filing_number",
-    "name": "business_name",
-    "owner": [
-     "first_name",
-     "last_name"
-    ],
-    "address": "address_line1",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "event_type": "typeofbusinessregistration",
-    "date": "creationdate"
-   }
-  },
-  {
-   "id": "philadelphia_business_licenses",
-   "jurisdiction": "Philadelphia, PA",
-   "state": "PA",
-   "level": "city",
-   "type": "arcgis",
-   "url": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/BUSINESS_LICENSES/FeatureServer/0",
-   "portal_url": "https://opendataphilly.org/datasets/licenses-and-inspections-business-licenses/",
-   "signal": "new_business_license",
-   "date_field": "initialissuedate",
-   "filter_fields": [
-    "business_name"
-   ],
-   "words": [
-    "COFFEE",
-    "ESPRESSO",
-    "CAFE",
-    "ROAST",
-    "BREW",
-    "JAVA",
-    "LATTE",
-    "BEAN",
-    "BOBA",
-    "MATCHA",
-    "PERK",
-    "CUP",
-    "GROUND",
-    "GRIND",
-    "TEA",
-    "STARBUCKS",
-    "DUNKIN",
-    "DUTCH BROS",
-    "7 BREW"
-   ],
-   "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
-   "default_city": "Philadelphia",
-   "exclude_status": "inactive|revoked",
-   "fields": {
-    "id": "licensenum",
-    "name": "business_name",
-    "alt_name": "legalname",
-    "owner": "ownercontact1name",
-    "address": "address",
-    "zip": "zip",
-    "category": "licensetype",
-    "status": "licensestatus",
-    "date": "initialissuedate"
-   }
-  },
-  {
-   "id": "dc_basic_business_licenses",
-   "jurisdiction": "Washington, DC",
-   "state": "DC",
-   "level": "city",
-   "type": "arcgis",
-   "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/FeatureServer/0",
-   "portal_url": "https://opendata.dc.gov/datasets/basic-business-licenses",
-   "signal": "new_business_license",
-   "date_field": "INITIALISSUEDATE",
-   "filter_fields": [
-    "ENTITYTRADENAME",
-    "ENTITYNAME"
-   ],
-   "words": [
-    "COFFEE",
-    "ESPRESSO",
-    "CAFE",
-    "ROAST",
-    "BREW",
-    "JAVA",
-    "LATTE",
-    "BEAN",
-    "BOBA",
-    "MATCHA",
-    "PERK",
-    "CUP",
-    "GROUND",
-    "GRIND",
-    "TEA",
-    "STARBUCKS",
-    "DUNKIN",
-    "DUTCH BROS",
-    "7 BREW"
-   ],
-   "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
-   "default_city": "Washington",
-   "extra_where": "PREMISEINDC = 'Yes'",
-   "fields": {
-    "id": "CUSTOMERNUMBER",
-    "name": "ENTITYTRADENAME",
-    "alt_name": "ENTITYNAME",
-    "owner": [
-     "BUSINESSOWNERFIRSTNAME",
-     "BUSINESSOWNERLASTNAME"
-    ],
-    "address": "PREMISEADDRESS",
-    "category": "BUSINESSACTIVITY",
-    "status": "LICENSESTATUS",
-    "date": "INITIALISSUEDATE"
-   }
-  },
-  {
-   "id": "norfolk_new_business_licenses",
-   "jurisdiction": "Norfolk, VA",
-   "state": "VA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.norfolk.gov",
-   "dataset": "dpi6-sct5",
-   "portal_url": "https://data.norfolk.gov/d/dpi6-sct5",
-   "signal": "new_business_license",
-   "date_field": "business_opened_date",
-   "filter_fields": [
-    "trading_as_name"
-   ],
-   "default_city": "Norfolk",
-   "fields": {
-    "id": [
-     "trading_as_name",
-     "business_opened_date"
-    ],
-    "name": "trading_as_name",
-    "owner": "primary_owner",
-    "address": "location_address",
-    "category": "naics",
-    "lat": "latitude",
-    "lon": "longitude",
-    "date": "business_opened_date"
-   }
-  },
-  {
-   "id": "wake_county_restaurant_openings",
-   "jurisdiction": "Wake County (Raleigh), NC",
-   "state": "NC",
-   "level": "county",
-   "type": "arcgis",
-   "url": "https://maps.wake.gov/arcgis/rest/services/Inspections/RestaurantInspectionsOpenData/MapServer/0",
-   "portal_url": "https://data-wake.opendata.arcgis.com/datasets/restaurants-in-wake-county",
-   "signal": "new_food_permit",
-   "date_field": "RESTAURANTOPENDATE",
-   "filter_fields": [
-    "NAME"
-   ],
-   "words": [
-    "COFFEE",
-    "ESPRESSO",
-    "CAFE",
-    "ROAST",
-    "BREW",
-    "JAVA",
-    "LATTE",
-    "BEAN",
-    "BOBA",
-    "MATCHA",
-    "PERK",
-    "CUP",
-    "GROUND",
-    "GRIND",
-    "TEA",
-    "STARBUCKS",
-    "DUNKIN",
-    "DUTCH BROS",
-    "7 BREW"
-   ],
-   "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
-   "event_label": "Food permit opened (Wake County Environmental Health)",
-   "fields": {
-    "id": "HSISID",
-    "name": "NAME",
-    "address": "ADDRESS1",
-    "city": "CITY",
-    "state": "STATE",
-    "zip": "POSTALCODE",
-    "phone": "PHONENUMBER",
-    "category": "FACILITYTYPE",
-    "date": "RESTAURANTOPENDATE"
-   },
-   "opening": {
-    "lo": 0,
-    "hi": 14,
-    "conf": "high",
-    "basis": "Wake County records this date as the restaurant's permit open date."
-   }
-  },
-  {
-   "id": "orlando_business_tax_receipts",
-   "jurisdiction": "Orlando, FL",
-   "state": "FL",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.cityoforlando.net",
-   "dataset": "7388-4re5",
-   "portal_url": "https://data.cityoforlando.net/d/7388-4re5",
-   "signal": "new_business_license",
-   "date_field": "business_open_date",
-   "filter_fields": [
-    "business_name"
-   ],
-   "default_city": "Orlando",
-   "fields": {
-    "id": "case_number",
-    "name": "business_name",
-    "owner": "business_owner_name",
-    "email": "business_email",
-    "address": "business_address",
-    "phone": "phone",
-    "category": "license_type",
-    "status": "license_status",
-    "date": "business_open_date"
-   }
-  },
-  {
-   "id": "broward_local_business_tax",
-   "jurisdiction": "Broward County (Fort Lauderdale), FL",
-   "state": "FL",
-   "level": "county",
-   "type": "arcgis",
-   "url": "https://services.arcgis.com/JMAJrTsHNLrSsWf5/arcgis/rest/services/BrowardLocalTaxBusinessesEmailPhone/FeatureServer/0",
-   "portal_url": "https://geohub-bcgis.opendata.arcgis.com/",
-   "signal": "new_business_license",
-   "date_field": "Business_Start_Date",
-   "filter_fields": [
-    "Business_Name"
-   ],
-   "words": [
-    "COFFEE",
-    "ESPRESSO",
-    "CAFE",
-    "ROAST",
-    "BREW",
-    "JAVA",
-    "LATTE",
-    "BEAN",
-    "BOBA",
-    "MATCHA",
-    "PERK",
-    "CUP",
-    "GROUND",
-    "GRIND",
-    "TEA",
-    "STARBUCKS",
-    "DUNKIN",
-    "DUTCH BROS",
-    "7 BREW"
-   ],
-   "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
-   "event_label": "Local business tax receipt (business start)",
-   "fields": {
-    "id": "Account__",
-    "name": "DBA_Name|Business_Name",
-    "alt_name": "Business_Name",
-    "owner": "Owner_Name",
-    "email": "Business_Email",
-    "address": "Business_Address_Line_1",
-    "city": "Business_City",
-    "state": "Business_State",
-    "zip": "Business_Zip",
-    "phone": "Business_Phone",
-    "category": "Occupation_Desc_",
-    "date": "Business_Start_Date"
-   }
-  },
-  {
-   "id": "miami_dade_certificates_of_use",
-   "jurisdiction": "Miami-Dade County, FL",
-   "state": "FL",
-   "level": "county",
-   "type": "arcgis",
-   "url": "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CertificateOfUse_New_gdb/FeatureServer/0",
-   "portal_url": "https://gis-mdc.opendata.arcgis.com/",
-   "signal": "new_business_license",
-   "date_field": "USER_ISSUED_DATE",
-   "filter_fields": [
-    "USER_DBA"
-   ],
-   "words": [
-    "COFFEE",
-    "ESPRESSO",
-    "CAFE",
-    "ROAST",
-    "BREW",
-    "JAVA",
-    "LATTE",
-    "BEAN",
-    "BOBA",
-    "MATCHA",
-    "PERK",
-    "CUP",
-    "GROUND",
-    "GRIND",
-    "TEA",
-    "STARBUCKS",
-    "DUNKIN",
-    "DUTCH BROS",
-    "7 BREW"
-   ],
-   "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
-   "event_label": "Certificate of Use issued",
-   "fields": {
-    "id": "USER_CERTIFICATE_NUMBER",
-    "name": "USER_DBA",
-    "alt_name": "USER_CORP_NAME",
-    "owner": "USER_APPLICANT_NAME",
-    "address": "USER_BUS_ADDRESS",
-    "city": "USER_BUS_CITY",
-    "state": "USER_BUS_STATE",
-    "zip": "USER_BUS_ZIPCODE",
-    "phone": "USER_PHONE1",
-    "category": "USER_BUSINSESS_USE",
-    "event_type": "USER_APPLICATION_TYPE",
-    "date": "USER_ISSUED_DATE"
-   },
-   "opening": {
-    "lo": 0,
-    "hi": 60,
-    "conf": "medium",
-    "basis": "Miami-Dade issues a Certificate of Use shortly before a business can open."
-   }
-  },
-  {
-   "id": "nola_business_licenses",
-   "jurisdiction": "New Orleans, LA",
-   "state": "LA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.nola.gov",
-   "dataset": "hjcd-grvu",
-   "portal_url": "https://data.nola.gov/d/hjcd-grvu",
-   "signal": "new_business_license",
-   "date_field": "businessstartdate",
-   "filter_fields": [
-    "businessname"
-   ],
-   "fields": {
-    "id": "businesslicensenumber",
-    "name": "businessname",
-    "owner": "ownername",
-    "address": "address",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "phone": "phonenumber",
-    "category": "businesstype",
-    "date": "businessstartdate"
-   }
-  },
-  {
-   "id": "baton_rouge_business_registrations",
-   "jurisdiction": "East Baton Rouge Parish, LA",
-   "state": "LA",
-   "level": "county",
-   "type": "socrata",
-   "domain": "data.brla.gov",
-   "dataset": "xw6s-bcqm",
-   "portal_url": "https://data.brla.gov/d/xw6s-bcqm",
-   "signal": "new_business_license",
-   "date_field": "topendate",
-   "filter_fields": [
-    "tname",
-    "tlegalname"
-   ],
-   "exclude_status": "^C$",
-   "fields": {
-    "id": "taccount",
-    "name": "tname",
-    "alt_name": "tlegalname",
-    "owner": "tcontactperson",
-    "address": "tphysicaladdress1",
-    "city": "tphysicalcity",
-    "state": "tphysicalstate",
-    "zip": "tphysicalzipcode5",
-    "category": "naicname",
-    "status": "tstatus",
-    "date": "topendate"
-   }
-  },
-  {
-   "id": "texas_new_sales_tax_outlets",
-   "jurisdiction": "Texas (state)",
-   "state": "TX",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.texas.gov",
-   "dataset": "jrea-zgmq",
-   "portal_url": "https://data.texas.gov/d/jrea-zgmq",
-   "signal": "new_business_license",
-   "date_field": "outlet_permit_issue_date",
-   "filter_fields": [
-    "outlet_name",
-    "taxpayer_name"
-   ],
-   "drop_unless_state": "TX",
-   "event_label": "Sales tax permit issued for a new outlet",
-   "extra_where": "outlet_naics_code between 722000 and 722999 OR outlet_naics_code in (311811, 311920, 445291, 445292, 445298)",
-   "_note": "Real storefront address (outlet), plus first-sales date in raw. Owner = the permit holder.",
-   "fields": {
-    "id": [
-     "taxpayer_number",
-     "outlet_number"
-    ],
-    "name": "outlet_name",
-    "alt_name": "taxpayer_name",
-    "owner": "taxpayer_name",
-    "address": "outlet_address",
-    "city": "outlet_city",
-    "state": "outlet_state",
-    "zip": "outlet_zip_code",
-    "category": "outlet_naics_code",
-    "date": "outlet_permit_issue_date",
-    "open_date": "outlet_first_sales_date"
-   },
-   "opening": {
-    "lo": 0,
-    "hi": 60,
-    "conf": "medium",
-    "basis": "Texas sales tax permits are usually issued in the weeks before a new location starts selling."
-   }
-  },
-  {
-   "id": "kansas_city_business_licenses",
-   "jurisdiction": "Kansas City, MO",
-   "state": "MO",
-   "level": "city",
-   "type": "socrata",
-   "domain": "integration-kcmo.data.socrata.com",
-   "dataset": "3v5w-b33m",
-   "portal_url": "https://integration-kcmo.data.socrata.com/d/3v5w-b33m",
-   "signal": "new_business_license",
-   "date_field": "applicationdate",
-   "filter_fields": [
-    "companyname",
-    "doingbusinessas"
-   ],
-   "extra_where": "licensetype = 'GenTax'",
-   "exclude_status": "expired|inactive|closed|denied",
-   "fields": {
-    "id": "licenseid",
-    "name": "doingbusinessas",
-    "alt_name": "companyname",
-    "address": "address_concatenated",
-    "city": "city",
-    "state": "state",
-    "category": "description",
-    "event_type": "licenseclass",
-    "status": "licensestatus",
-    "date": "applicationdate"
-   }
-  },
-  {
-   "id": "denver_business_licenses",
-   "jurisdiction": "Denver, CO",
-   "state": "CO",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.colorado.gov",
-   "dataset": "s9wt-dsfz",
-   "portal_url": "https://data.colorado.gov/d/s9wt-dsfz",
-   "signal": "new_business_license",
-   "date_field": "application_date",
-   "filter_fields": [
-    "entity_name",
-    "trade_name"
-   ],
-   "default_city": "Denver",
-   "fields": {
-    "id": [
-     "bfn",
-     "license_type"
-    ],
-    "name": "trade_name",
-    "alt_name": "entity_name",
-    "owner_org": "entity_name",
-    "address": "address",
-    "zip": "zip",
-    "category": "license_type",
-    "status": "license_status",
-    "date": "application_date"
-   }
-  },
-  {
-   "id": "colorado_trade_names",
-   "jurisdiction": "Colorado (state)",
-   "state": "CO",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.colorado.gov",
-   "dataset": "u7sb-g482",
-   "portal_url": "https://data.colorado.gov/d/u7sb-g482",
-   "signal": "business_registration",
-   "date_field": "effectivedate",
-   "filter_fields": [
-    "tradenamedescription"
-   ],
-   "drop_unless_state": "CO",
-   "exclude_status": "withdrawn|expired|cancel",
-   "_note": "Trade name (DBA) filings: often a person opening a shop under a new name.",
-   "fields": {
-    "id": "mastertradenameid",
-    "name": "tradenamedescription",
-    "owner": [
-     "firstname",
-     "lastname"
-    ],
-    "owner_org": "registrantorganization",
-    "address": "address1",
-    "city": "city",
-    "state": "state",
-    "zip": "zipcode",
-    "status": "entitystatus",
-    "date": "effectivedate"
-   }
-  },
-  {
-   "id": "king_county_first_inspections",
-   "jurisdiction": "King County (Seattle), WA",
-   "state": "WA",
-   "level": "county",
-   "type": "socrata",
-   "domain": "data.kingcounty.gov",
-   "dataset": "r878-4sxa",
-   "portal_url": "https://data.kingcounty.gov/d/r878-4sxa",
-   "signal": "new_food_permit",
-   "date_field": "inspection_date",
-   "filter_fields": [
-    "name"
-   ],
-   "mode": "first_appearance",
-   "group_fields": [
-    "business_id",
-    "name",
-    "address",
-    "city",
-    "zip_code"
-   ],
-   "event_label": "First health inspection on record",
-   "fields": {
-    "id": "business_id",
-    "name": "name",
-    "address": "address",
-    "city": "city",
-    "zip": "zip_code",
-    "date": "first_date"
-   }
-  },
-  {
-   "id": "everett_new_businesses",
-   "jurisdiction": "Everett, WA",
-   "state": "WA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.everettwa.gov",
-   "dataset": "qvfa-2v26",
-   "portal_url": "https://data.everettwa.gov/d/qvfa-2v26",
-   "signal": "new_business_license",
-   "date_field": "firstactivitydate",
-   "filter_fields": [
-    "primarydba",
-    "legalentityname"
-   ],
-   "default_city": "Everett",
-   "fields": {
-    "id": "registration",
-    "name": "primarydba",
-    "alt_name": "legalentityname",
-    "address": "address",
-    "category": "naics",
-    "date": "firstactivitydate"
-   }
-  },
-  {
-   "id": "sacramento_county_business_licenses",
-   "jurisdiction": "Sacramento County, CA",
-   "state": "CA",
-   "level": "county",
-   "type": "arcgis",
-   "url": "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Business_Licenses/FeatureServer/0",
-   "portal_url": "https://data.saccounty.gov/",
-   "signal": "new_business_license",
-   "date_field": "DateFiled",
-   "filter_fields": [
-    "Business_Name"
-   ],
-   "words": [
-    "COFFEE",
-    "ESPRESSO",
-    "CAFE",
-    "ROAST",
-    "BREW",
-    "JAVA",
-    "LATTE",
-    "BEAN",
-    "BOBA",
-    "MATCHA",
-    "PERK",
-    "CUP",
-    "GROUND",
-    "GRIND",
-    "TEA",
-    "STARBUCKS",
-    "DUNKIN",
-    "DUTCH BROS",
-    "7 BREW"
-   ],
-   "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
-   "extra_where": "Location <> 'Home Based'",
-   "fields": {
-    "id": "Record_number",
-    "name": "Business_Name",
-    "address": [
-     "stNumber",
-     "StName",
-     "Suite"
-    ],
-    "city": "CityState",
-    "zip": "Zip",
-    "phone": "Business_Phone",
-    "category": "LicenseActivity",
-    "date": "DateFiled"
-   }
-  },
-  {
-   "id": "sonoma_fictitious_business_names",
-   "jurisdiction": "Sonoma County, CA",
-   "state": "CA",
-   "level": "county",
-   "type": "socrata",
-   "domain": "data.sonomacounty.ca.gov",
-   "dataset": "23z5-fg6m",
-   "portal_url": "https://data.sonomacounty.ca.gov/d/23z5-fg6m",
-   "signal": "business_registration",
-   "date_field": "filing_date",
-   "filter_fields": [
-    "business_names"
-   ],
-   "exclude_status": "aband|withdr",
-   "fields": {
-    "id": "document_number",
-    "name": "business_names",
-    "owner": "registrant_name",
-    "address": "business_address_street",
-    "city": "business_address_city",
-    "state": "business_address_state",
-    "zip": "business_address_zip",
-    "event_type": "document_type",
-    "status": "document_type",
-    "date": "filing_date"
-   }
-  },
-  {
-   "id": "nys_first_inspections",
-   "jurisdiction": "New York State (outside NYC)",
-   "state": "NY",
-   "level": "state",
-   "type": "socrata",
-   "domain": "health.data.ny.gov",
-   "dataset": "2hcc-shji",
-   "portal_url": "https://health.data.ny.gov/d/2hcc-shji",
-   "signal": "new_food_permit",
-   "date_field": "date_of_inspection",
-   "filter_fields": [
-    "operation_name"
-   ],
-   "mode": "first_appearance",
-   "group_fields": [
-    "nys_health_operation_id",
-    "operation_name",
-    "facility_address",
-    "facility_city",
-    "facility_postal_zipcode",
-    "perm_operator_first_name",
-    "perm_operator_last_name"
-   ],
-   "event_label": "First NYS DOH food-service inspection on record",
-   "fields": {
-    "id": "nys_health_operation_id",
-    "name": "operation_name",
-    "owner": [
-     "perm_operator_first_name",
-     "perm_operator_last_name"
-    ],
-    "address": "facility_address",
-    "city": "facility_city",
-    "zip": "facility_postal_zipcode",
-    "date": "first_date"
-   }
-  },
-  {
-   "id": "chicago_building_permits",
-   "jurisdiction": "Chicago, IL",
-   "state": "IL",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.cityofchicago.org",
-   "dataset": "ydr8-5enu",
-   "portal_url": "https://data.cityofchicago.org/d/ydr8-5enu",
-   "signal": "building_permit",
-   "date_field": "issue_date",
-   "filter_fields": [
-    "work_description"
-   ],
-   "words": [
-    "COFFEE",
-    "CAFE",
-    "ESPRESSO",
-    "BOBA",
-    "BUBBLE TEA",
-    "MATCHA",
-    "ROASTER"
-   ],
-   "classify_field": "work_description",
-   "name_template": "Coffee shop build-out (building permit)",
-   "default_city": "Chicago",
-   "event_label": "Building permit for a coffee shop build-out (usually 2 to 6 months before opening)",
-   "fields": {
-    "id": "permit_",
-    "address": [
-     "street_number",
-     "street_direction",
-     "street_name",
-     "suffix"
-    ],
-    "category": "work_description",
-    "event_type": "permit_type",
-    "lat": "latitude",
-    "lon": "longitude",
-    "date": "issue_date",
-    "contacts": [
-     "contact_1_type",
-     "contact_1_name",
-     "contact_2_type",
-     "contact_2_name",
-     "contact_3_type",
-     "contact_3_name",
-     "contact_4_type",
-     "contact_4_name",
-     "contact_5_type",
-     "contact_5_name"
-    ]
-   },
-   "_note": "Early signal with no shop name: the lead is named from the template and merges with the shop's license or inspection at the same address when that arrives. Contacts include the property owner, contractors and architects, so names from here are ranked low."
-  },
-  {
-   "id": "fl_dbpr_new_food_licenses",
-   "jurisdiction": "Florida (state food licenses)",
-   "state": "FL",
-   "level": "state",
-   "type": "csv_url",
-   "url": "https://www2.myfloridalicense.com/sto/file_download/extracts/newfood.csv",
-   "portal_url": "https://www2.myfloridalicense.com/hotels-restaurants/public-records/",
-   "signal": "new_food_permit",
-   "event_label": "New food service license approved (Florida DBPR)",
-   "date_field": "Application Approval Date",
-   "filter_fields": [
-    "Business Name",
-    "Licensee Name"
-   ],
-   "_note": "Every food service license approved since July 1 (the state's fiscal year). Licensee is usually the LLC; enrich.py looks for its officers in the Sunbiz filings.",
-   "fields": {
-    "id": "License Number|Application Number",
-    "name": "Business Name",
-    "alt_name": "Licensee Name",
-    "owner_org": "Licensee Name",
-    "address": "Location Street Address",
-    "city": "Location City",
-    "state": "Location State Code",
-    "zip": "Location Zip Code",
-    "phone": "Primary Phone Number|Secondary Phone Number",
-    "event_type": "Application Type",
-    "date": "Application Approval Date"
-   }
-  },
-  {
-   "id": "fl_sunbiz_daily_filings",
-   "jurisdiction": "Florida (state)",
-   "state": "FL",
-   "level": "state",
-   "type": "sunbiz",
-   "host": "sftp.floridados.gov",
-   "username": "Public",
-   "password": "PubAccess1845!",
-   "_credentials_note": "Public login published by the Florida Department of State for its free bulk data: https://dos.fl.gov/sunbiz/other-services/data-downloads/",
-   "max_days": 120,
-   "portal_url": "https://dos.fl.gov/sunbiz/other-services/data-downloads/daily-data/",
-   "signal": "business_registration",
-   "date_field": "file_date",
-   "drop_unless_state": "FL",
-   "fields": {
-    "id": "number",
-    "name": "name",
-    "address": "address1",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "event_type": "filing_type",
-    "status": "status",
-    "date": "file_date"
-   }
-  },
-  {
-   "id": "ri_new_entities_weekly",
-   "jurisdiction": "Rhode Island (state)",
-   "state": "RI",
-   "level": "state",
-   "type": "ri_weekly",
-   "url": "https://business.sos.ri.gov/corp/WeeklyCorpExport/WeeklyCorpExportList.asp",
-   "portal_url": "https://business.sos.ri.gov/corp/WeeklyCorpExport/WeeklyCorpExportList.asp",
-   "signal": "business_registration",
-   "date_field": "incorp_dt",
-   "fields": {
-    "id": "corp_id",
-    "name": "corp_name",
-    "alt_name": "elected_name",
-    "address": "agent_street",
-    "city": "agent_city",
-    "state": "agent_state",
-    "zip": "agent_zip",
-    "category": "purpose",
-    "event_type": "chapter",
-    "date": "incorp_dt"
-   }
-  },
-  {
-   "id": "delaware_trade_names",
-   "jurisdiction": "Delaware (state trade names)",
-   "state": "DE",
-   "level": "state",
-   "type": "socrata",
-   "domain": "data.delaware.gov",
-   "dataset": "i7m4-42sn",
-   "portal_url": "https://data.delaware.gov/d/i7m4-42sn",
-   "signal": "business_registration",
-   "event_label": "Trade name registered",
-   "date_field": "formation_date__c",
-   "date_format": "yyyymmdd",
-   "filter_fields": [
-    "trade_name__c"
-   ],
-   "owner_role": "owner (trade name affiant)",
-   "fields": {
-    "id": "assignedfilingid__c",
-    "name": "trade_name__c",
-    "owner": "affiant_name__c",
-    "owner_org": "owner_company__c",
-    "phone": "phone_number__c",
-    "address": "streetaddressline1__c",
-    "city": "city__c",
-    "state": "state__c",
-    "zip": "zip__c",
-    "category": "business_nature__c",
-    "date": "formation_date__c"
-   }
-  },
-  {
-   "id": "sf_registered_businesses",
-   "jurisdiction": "San Francisco, CA",
-   "state": "CA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.sf.gov",
-   "dataset": "g8m3-pdis",
-   "portal_url": "https://data.sfgov.org/d/g8m3-pdis",
-   "signal": "new_business_license",
-   "event_label": "New business location registered",
-   "date_field": "location_start_date",
-   "filter_fields": [
-    "dba_name",
-    "ownership_name"
-   ],
-   "fields": {
-    "id": "uniqueid",
-    "name": "dba_name",
-    "alt_name": "ownership_name",
-    "owner_org": "ownership_name",
-    "address": "full_business_address",
-    "city": "city",
-    "state": "state",
-    "zip": "business_zip",
-    "category": [
-     "self_reported_naics_code",
-     "lic_code_description"
-    ],
-    "date": "location_start_date"
-   }
-  },
-  {
-   "id": "seattle_business_licenses",
-   "jurisdiction": "Seattle, WA",
-   "state": "WA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "cos-data.seattle.gov",
-   "dataset": "wnbq-64tb",
-   "portal_url": "https://cos-data.seattle.gov/d/wnbq-64tb",
-   "signal": "new_business_license",
-   "event_label": "Business license tax certificate started",
-   "date_field": "license_start_date",
-   "date_format": "yyyymmdd",
-   "filter_fields": [
-    "trade_name",
-    "business_legal_name"
-   ],
-   "fields": {
-    "id": "city_account_number",
-    "name": "trade_name",
-    "alt_name": "business_legal_name",
-    "owner_org": "business_legal_name",
-    "address": "street_address",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "phone": "business_phone",
-    "category": [
-     "naics_code",
-     "naics_description"
-    ],
-    "event_type": "ownership_type",
-    "date": "license_start_date"
-   }
-  },
-  {
-   "id": "boston_food_licenses",
-   "jurisdiction": "Boston, MA",
-   "state": "MA",
-   "level": "city",
-   "type": "ckan",
-   "url": "https://data.boston.gov",
-   "resource": "f1e13724-284d-478c-b8bc-ef042aa5b70b",
-   "portal_url": "https://data.boston.gov/dataset/active-food-establishment-licenses",
-   "signal": "new_food_permit",
-   "event_label": "Food establishment license added",
-   "date_field": "license_add_dt_tm",
-   "filter_fields": [
-    "businessname",
-    "dbaname"
-   ],
-   "fields": {
-    "id": [
-     "property_id",
-     "businessname"
-    ],
-    "name": "businessname",
-    "alt_name": "dbaname",
-    "address": "address",
-    "city": "city",
-    "state": "state",
-    "zip": "zip",
-    "phone": "dayphn_cleaned",
-    "category": "descript",
-    "status": "licstatus",
-    "lat": "latitude",
-    "lon": "longitude",
-    "date": "license_add_dt_tm"
-   }
-  },
-  {
-   "id": "cambridge_food_permits",
-   "jurisdiction": "Cambridge, MA",
-   "state": "MA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.cambridgema.gov",
-   "dataset": "iect-ma2e",
-   "portal_url": "https://data.cambridgema.gov/d/iect-ma2e",
-   "signal": "new_food_permit",
-   "event_label": "Food establishment permit (new business)",
-   "date_field": "applicant_submit_date",
-   "extra_where": "permit_for_existing_business = 'No'",
-   "filter_fields": [
-    "business_name",
-    "dba"
-   ],
-   "default_city": "Cambridge",
-   "address_until_comma": true,
-   "owner_role": "permit applicant",
-   "fields": {
-    "id": "id",
-    "name": "dba|business_name",
-    "alt_name": "business_name",
-    "owner": "applicant_name",
-    "owner_org": "business_name",
-    "address": "full_address",
-    "zip": "",
-    "lat": "latitude",
-    "lon": "longitude",
-    "event_type": "permit_type",
-    "date": "applicant_submit_date"
-   }
-  },
-  {
-   "id": "somerville_food_licenses",
-   "jurisdiction": "Somerville, MA",
-   "state": "MA",
-   "level": "city",
-   "type": "socrata",
-   "domain": "data.somervillema.gov",
-   "dataset": "nneb-s3f7",
-   "portal_url": "https://data.somervillema.gov/d/nneb-s3f7",
-   "signal": "new_food_permit",
-   "event_label": "Food establishment license issued",
-   "date_field": "issue_date",
-   "date_format": "iso_text",
-   "extra_where": "application_type = 'Food Establishment' AND application_subtype not in ('School Kitchen','Tobacco and Nicotine Delivery Only','Mobile')",
-   "filter_fields": [
-    "project_description_or_business_name",
-    "applicant_company_name"
-   ],
-   "default_city": "Somerville",
-   "address_until_comma": true,
-   "fields": {
-    "id": "application_number",
-    "name": "project_description_or_business_name",
-    "alt_name": "applicant_company_name",
-    "owner_org": "applicant_company_name",
-    "address": "application_address",
-    "lat": "application_latitude",
-    "lon": "application_longitude",
-    "event_type": "application_subtype",
-    "status": "status",
-    "date": "issue_date"
-   }
-  },
-  {
-   "id": "las_vegas_business_licenses",
-   "jurisdiction": "Las Vegas area, NV",
-   "state": "NV",
-   "level": "city",
-   "type": "arcgis",
-   "url": "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/Business_Licenses_OpenData/FeatureServer/0",
-   "portal_url": "https://opendataportal-lasvegas.opendata.arcgis.com/datasets/lasvegas::clv-business-licenses",
-   "signal": "new_business_license",
-   "event_label": "New business license (first seen)",
-   "dateless": true,
-   "date_field": "_first_seen_date",
-   "_note": "No date column: the first run remembers every license; later runs keep licenses that weren't there before. One row per owner, folded by license number.",
-   "group_by": "License__",
-   "owner_list_field": "Owner_and_Owner_Title",
-   "filter_fields": [
-    "Business_Name"
-   ],
-   "default_city": "Las Vegas",
-   "exclude_status": "closed|inactive|revoked",
-   "fields": {
-    "id": "License__",
-    "name": "Business_Name",
-    "address": "Address",
-    "zip": "Zip_Code",
-    "phone": "Phone",
-    "category": "Type_of_Business",
-    "status": "Status",
-    "date": "_first_seen_date"
-   }
-  }
- ]
+  "_doc": "One entry per dataset. See README.md for every key. signal = what kind of opening evidence the record is (drives the score). Optional per source: fields.open_date (a real opening / first-sales date) and opening = {lo, hi, conf, basis} to override the default opening-window rule for its signal.",
+  "sources": [
+    {
+      "id": "chicago_food_license_inspections",
+      "jurisdiction": "Chicago, IL",
+      "state": "IL",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cityofchicago.org",
+      "dataset": "4ijn-s7e5",
+      "portal_url": "https://data.cityofchicago.org/d/4ijn-s7e5",
+      "signal": "pre_opening_inspection",
+      "date_field": "inspection_date",
+      "extra_where": "inspection_type = 'License'",
+      "filter_fields": [
+        "dba_name",
+        "aka_name",
+        "facility_type"
+      ],
+      "fields": {
+        "id": "inspection_id",
+        "name": "dba_name",
+        "alt_name": "aka_name",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "category": "facility_type",
+        "event_type": "inspection_type",
+        "status": "results",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "inspection_date",
+        "license": "license_"
+      }
+    },
+    {
+      "id": "chicago_new_business_licenses",
+      "jurisdiction": "Chicago, IL",
+      "state": "IL",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cityofchicago.org",
+      "dataset": "r5kz-chrr",
+      "portal_url": "https://data.cityofchicago.org/d/r5kz-chrr",
+      "signal": "new_business_license",
+      "date_field": "license_start_date",
+      "extra_where": "application_type = 'ISSUE'",
+      "filter_fields": [
+        "doing_business_as_name",
+        "legal_name"
+      ],
+      "fields": {
+        "id": "license_id",
+        "name": "doing_business_as_name",
+        "alt_name": "legal_name",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip_code",
+        "category": "business_activity",
+        "event_type": "license_description",
+        "status": "license_status",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "license_start_date",
+        "account": "account_number"
+      },
+      "exclude_status": "^(REV|INQ)$"
+    },
+    {
+      "id": "nyc_prepermit_inspections",
+      "jurisdiction": "New York City, NY",
+      "state": "NY",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cityofnewyork.us",
+      "dataset": "43nn-pn8j",
+      "portal_url": "https://data.cityofnewyork.us/d/43nn-pn8j",
+      "signal": "pre_opening_inspection",
+      "date_field": "inspection_date",
+      "extra_where": "inspection_type like 'Pre-permit%'",
+      "filter_fields": [
+        "dba",
+        "cuisine_description"
+      ],
+      "fields": {
+        "id": "camis",
+        "name": "dba",
+        "address": [
+          "building",
+          "street"
+        ],
+        "city": "boro",
+        "zip": "zipcode",
+        "phone": "phone",
+        "category": "cuisine_description",
+        "event_type": "inspection_type",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "inspection_date"
+      }
+    },
+    {
+      "id": "la_new_business_tax_registrations",
+      "jurisdiction": "Los Angeles, CA",
+      "state": "CA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.lacity.org",
+      "dataset": "6rrh-rzua",
+      "portal_url": "https://data.lacity.org/d/6rrh-rzua",
+      "signal": "new_business_license",
+      "event_label": "Business tax registration (location start)",
+      "date_field": "location_start_date",
+      "filter_fields": [
+        "dba_name",
+        "business_name",
+        "primary_naics_description"
+      ],
+      "words_note": "NAICS 722515 = Snack and Nonalcoholic Beverage Bars, caught via primary_naics_description",
+      "fields": {
+        "id": "location_account",
+        "name": "dba_name",
+        "alt_name": "business_name",
+        "address": "street_address",
+        "city": "city",
+        "zip": "zip_code",
+        "category": "primary_naics_description",
+        "date": "location_start_date"
+      },
+      "opening": {
+        "lo": -14,
+        "hi": 30,
+        "conf": "medium",
+        "basis": "LA business tax registration start date for this location (some are future, planned dates)."
+      }
+    },
+    {
+      "id": "austin_first_inspections",
+      "jurisdiction": "Austin, TX",
+      "state": "TX",
+      "level": "city",
+      "type": "socrata",
+      "mode": "first_appearance",
+      "domain": "data.austintexas.gov",
+      "dataset": "ecmv-9xxi",
+      "portal_url": "https://data.austintexas.gov/d/ecmv-9xxi",
+      "signal": "new_food_permit",
+      "event_label": "First health inspection on record",
+      "default_city": "Austin",
+      "date_field": "inspection_date",
+      "group_fields": [
+        "facility_id",
+        "restaurant_name",
+        "address",
+        "zip_code"
+      ],
+      "filter_fields": [
+        "restaurant_name"
+      ],
+      "fields": {
+        "id": "facility_id",
+        "name": "restaurant_name",
+        "address": "address",
+        "zip": "zip_code",
+        "date": "first_date"
+      },
+      "address_has_city": true
+    },
+    {
+      "id": "cincinnati_first_inspections",
+      "jurisdiction": "Cincinnati, OH",
+      "state": "OH",
+      "level": "city",
+      "type": "socrata",
+      "mode": "first_appearance",
+      "domain": "data.cincinnati-oh.gov",
+      "dataset": "rg6p-b3h3",
+      "portal_url": "https://data.cincinnati-oh.gov/d/rg6p-b3h3",
+      "signal": "new_food_permit",
+      "event_label": "First food-safety inspection for this license",
+      "date_field": "action_date",
+      "group_fields": [
+        "license_no",
+        "business_name",
+        "address",
+        "city",
+        "postal_code",
+        "phone_number"
+      ],
+      "filter_fields": [
+        "business_name"
+      ],
+      "fields": {
+        "id": "license_no",
+        "name": "business_name",
+        "address": "address",
+        "city": "city",
+        "zip": "postal_code",
+        "phone": "phone_number",
+        "date": "first_date"
+      }
+    },
+    {
+      "id": "ct_business_registrations",
+      "jurisdiction": "Connecticut (state)",
+      "state": "CT",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.ct.gov",
+      "dataset": "n7gp-d28j",
+      "portal_url": "https://data.ct.gov/d/n7gp-d28j",
+      "signal": "business_registration",
+      "date_field": "date_registration",
+      "filter_fields": [
+        "name",
+        "naics_code"
+      ],
+      "fields": {
+        "id": "accountnumber",
+        "name": "name",
+        "address": "billingstreet",
+        "city": "billingcity",
+        "state": "billingstate",
+        "zip": "billingpostalcode",
+        "category": "naics_code",
+        "event_type": "business_type",
+        "status": "status",
+        "date": "date_registration",
+        "biz_id": "id",
+        "email": "business_email_address"
+      },
+      "exclude_status": "dissolved|revoked|withdrawn|forfeited|cancelled"
+    },
+    {
+      "id": "colorado_business_entities",
+      "jurisdiction": "Colorado (state)",
+      "state": "CO",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.colorado.gov",
+      "dataset": "4ykn-tg5h",
+      "portal_url": "https://data.colorado.gov/d/4ykn-tg5h",
+      "signal": "business_registration",
+      "date_field": "entityformdate",
+      "drop_unless_state": "CO",
+      "filter_fields": [
+        "entityname"
+      ],
+      "fields": {
+        "id": "entityid",
+        "name": "entityname",
+        "address": "principaladdress1",
+        "city": "principalcity",
+        "state": "principalstate",
+        "zip": "principalzipcode",
+        "event_type": "entitytype",
+        "status": "entitystatus",
+        "date": "entityformdate",
+        "owner": [
+          "agentfirstname",
+          "agentlastname"
+        ],
+        "owner_org": "agentorganizationname"
+      },
+      "exclude_status": "dissolved|withdrawn|expired|administratively",
+      "owner_role": "registered agent"
+    },
+    {
+      "id": "ny_state_new_corporations",
+      "jurisdiction": "New York (state)",
+      "state": "NY",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.ny.gov",
+      "dataset": "n9v6-gdp6",
+      "portal_url": "https://data.ny.gov/d/n9v6-gdp6",
+      "signal": "business_registration",
+      "date_field": "initial_dos_filing_date",
+      "filter_fields": [
+        "current_entity_name"
+      ],
+      "fields": {
+        "id": "dos_id",
+        "name": "current_entity_name",
+        "address": "location_address_1|dos_process_address_1",
+        "city": "location_city|dos_process_city",
+        "state": "location_state|dos_process_state",
+        "zip": "location_zip|dos_process_zip",
+        "event_type": "entity_type",
+        "date": "initial_dos_filing_date",
+        "owner": "chairman_name|dos_process_name",
+        "owner_org": "registered_agent_name"
+      },
+      "_note": "Address is usually the service-of-process address, often the owner or an agent",
+      "owner_role": "chairman / process contact"
+    },
+    {
+      "id": "oregon_new_businesses",
+      "jurisdiction": "Oregon (state)",
+      "state": "OR",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.oregon.gov",
+      "dataset": "esjy-u4fc",
+      "portal_url": "https://data.oregon.gov/d/esjy-u4fc",
+      "signal": "business_registration",
+      "date_field": "registry_date",
+      "filter_fields": [
+        "business_name"
+      ],
+      "_note": "Rolling dataset: only last month's registrations. Run monthly to accumulate.",
+      "fields": {
+        "id": "registry_number",
+        "name": "business_name",
+        "address": "address_",
+        "city": "city",
+        "state": "state",
+        "zip": "zip_code",
+        "event_type": "entity_type",
+        "date": "registry_date"
+      }
+    },
+    {
+      "id": "texas_new_franchise_taxpayers",
+      "jurisdiction": "Texas (state)",
+      "state": "TX",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.texas.gov",
+      "dataset": "9cir-efmm",
+      "portal_url": "https://data.texas.gov/d/9cir-efmm",
+      "signal": "business_registration",
+      "date_field": "responsibility_beginning_date",
+      "filter_fields": [
+        "taxpayer_name"
+      ],
+      "fields": {
+        "id": "taxpayer_number",
+        "name": "taxpayer_name",
+        "address": "taxpayer_address",
+        "city": "taxpayer_city",
+        "state": "taxpayer_state",
+        "zip": "taxpayer_zip",
+        "date": "responsibility_beginning_date"
+      },
+      "drop_unless_state": "TX",
+      "_note": "taxpayer_address is the mailing address; often the owner, not the shop"
+    },
+    {
+      "id": "montgomery_md_preopening_inspections",
+      "jurisdiction": "Montgomery County, MD",
+      "state": "MD",
+      "level": "county",
+      "type": "socrata",
+      "domain": "data.montgomerycountymd.gov",
+      "dataset": "dkrp-gr48",
+      "portal_url": "https://data.montgomerycountymd.gov/d/dkrp-gr48",
+      "signal": "pre_opening_inspection",
+      "date_field": "inspection_start_date",
+      "filter_fields": [
+        "business_name"
+      ],
+      "extra_where": "inspection_type like '%Pre-Opening%'",
+      "_note": "One row per checklist item; rows collapse on inspection_number.",
+      "fields": {
+        "id": "inspection_number",
+        "name": "business_name",
+        "owner": "owner",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "category": "business_type",
+        "event_type": "inspection_type",
+        "status": "status",
+        "date": "inspection_start_date"
+      }
+    },
+    {
+      "id": "pa_new_business_filings",
+      "jurisdiction": "Pennsylvania (state)",
+      "state": "PA",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.pa.gov",
+      "dataset": "xvd7-5r2c",
+      "portal_url": "https://data.pa.gov/d/xvd7-5r2c",
+      "signal": "business_registration",
+      "date_field": "creationdate",
+      "filter_fields": [
+        "business_name"
+      ],
+      "drop_unless_state": "PA",
+      "_note": "One row per organizer/incorporator; owner = the person who filed.",
+      "fields": {
+        "id": "filing_number",
+        "name": "business_name",
+        "owner": [
+          "first_name",
+          "last_name"
+        ],
+        "address": "address_line1",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "event_type": "typeofbusinessregistration",
+        "date": "creationdate"
+      }
+    },
+    {
+      "id": "philadelphia_business_licenses",
+      "jurisdiction": "Philadelphia, PA",
+      "state": "PA",
+      "level": "city",
+      "type": "arcgis",
+      "url": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/BUSINESS_LICENSES/FeatureServer/0",
+      "portal_url": "https://opendataphilly.org/datasets/licenses-and-inspections-business-licenses/",
+      "signal": "new_business_license",
+      "date_field": "initialissuedate",
+      "filter_fields": [
+        "business_name"
+      ],
+      "words": [
+        "COFFEE",
+        "ESPRESSO",
+        "CAFE",
+        "ROAST",
+        "BREW",
+        "JAVA",
+        "LATTE",
+        "BEAN",
+        "BOBA",
+        "MATCHA",
+        "PERK",
+        "CUP",
+        "GROUND",
+        "GRIND",
+        "TEA",
+        "STARBUCKS",
+        "DUNKIN",
+        "DUTCH BROS",
+        "7 BREW"
+      ],
+      "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
+      "default_city": "Philadelphia",
+      "exclude_status": "inactive|revoked",
+      "fields": {
+        "id": "licensenum",
+        "name": "business_name",
+        "alt_name": "legalname",
+        "owner": "ownercontact1name",
+        "address": "address",
+        "zip": "zip",
+        "category": "licensetype",
+        "status": "licensestatus",
+        "date": "initialissuedate"
+      }
+    },
+    {
+      "id": "dc_basic_business_licenses",
+      "jurisdiction": "Washington, DC",
+      "state": "DC",
+      "level": "city",
+      "type": "arcgis",
+      "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/FEEDS/DCRA/FeatureServer/0",
+      "portal_url": "https://opendata.dc.gov/datasets/basic-business-licenses",
+      "signal": "new_business_license",
+      "date_field": "INITIALISSUEDATE",
+      "filter_fields": [
+        "ENTITYTRADENAME",
+        "ENTITYNAME"
+      ],
+      "words": [
+        "COFFEE",
+        "ESPRESSO",
+        "CAFE",
+        "ROAST",
+        "BREW",
+        "JAVA",
+        "LATTE",
+        "BEAN",
+        "BOBA",
+        "MATCHA",
+        "PERK",
+        "CUP",
+        "GROUND",
+        "GRIND",
+        "TEA",
+        "STARBUCKS",
+        "DUNKIN",
+        "DUTCH BROS",
+        "7 BREW"
+      ],
+      "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
+      "default_city": "Washington",
+      "extra_where": "PREMISEINDC = 'Yes'",
+      "fields": {
+        "id": "CUSTOMERNUMBER",
+        "name": "ENTITYTRADENAME",
+        "alt_name": "ENTITYNAME",
+        "owner": [
+          "BUSINESSOWNERFIRSTNAME",
+          "BUSINESSOWNERLASTNAME"
+        ],
+        "address": "PREMISEADDRESS",
+        "category": "BUSINESSACTIVITY",
+        "status": "LICENSESTATUS",
+        "date": "INITIALISSUEDATE"
+      }
+    },
+    {
+      "id": "norfolk_new_business_licenses",
+      "jurisdiction": "Norfolk, VA",
+      "state": "VA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.norfolk.gov",
+      "dataset": "dpi6-sct5",
+      "portal_url": "https://data.norfolk.gov/d/dpi6-sct5",
+      "signal": "new_business_license",
+      "date_field": "business_opened_date",
+      "filter_fields": [
+        "trading_as_name"
+      ],
+      "default_city": "Norfolk",
+      "fields": {
+        "id": [
+          "trading_as_name",
+          "business_opened_date"
+        ],
+        "name": "trading_as_name",
+        "owner": "primary_owner",
+        "address": "location_address",
+        "category": "naics",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "business_opened_date"
+      }
+    },
+    {
+      "id": "wake_county_restaurant_openings",
+      "jurisdiction": "Wake County (Raleigh), NC",
+      "state": "NC",
+      "level": "county",
+      "type": "arcgis",
+      "url": "https://maps.wake.gov/arcgis/rest/services/Inspections/RestaurantInspectionsOpenData/MapServer/0",
+      "portal_url": "https://data-wake.opendata.arcgis.com/datasets/restaurants-in-wake-county",
+      "signal": "new_food_permit",
+      "date_field": "RESTAURANTOPENDATE",
+      "filter_fields": [
+        "NAME"
+      ],
+      "words": [
+        "COFFEE",
+        "ESPRESSO",
+        "CAFE",
+        "ROAST",
+        "BREW",
+        "JAVA",
+        "LATTE",
+        "BEAN",
+        "BOBA",
+        "MATCHA",
+        "PERK",
+        "CUP",
+        "GROUND",
+        "GRIND",
+        "TEA",
+        "STARBUCKS",
+        "DUNKIN",
+        "DUTCH BROS",
+        "7 BREW"
+      ],
+      "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
+      "event_label": "Food permit opened (Wake County Environmental Health)",
+      "fields": {
+        "id": "HSISID",
+        "name": "NAME",
+        "address": "ADDRESS1",
+        "city": "CITY",
+        "state": "STATE",
+        "zip": "POSTALCODE",
+        "phone": "PHONENUMBER",
+        "category": "FACILITYTYPE",
+        "date": "RESTAURANTOPENDATE"
+      },
+      "opening": {
+        "lo": 0,
+        "hi": 14,
+        "conf": "high",
+        "basis": "Wake County records this date as the restaurant's permit open date."
+      }
+    },
+    {
+      "id": "orlando_business_tax_receipts",
+      "jurisdiction": "Orlando, FL",
+      "state": "FL",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cityoforlando.net",
+      "dataset": "7388-4re5",
+      "portal_url": "https://data.cityoforlando.net/d/7388-4re5",
+      "signal": "new_business_license",
+      "date_field": "business_open_date",
+      "filter_fields": [
+        "business_name"
+      ],
+      "default_city": "Orlando",
+      "fields": {
+        "id": "case_number",
+        "name": "business_name",
+        "owner": "business_owner_name",
+        "email": "business_email",
+        "address": "business_address",
+        "phone": "phone",
+        "category": "license_type",
+        "status": "license_status",
+        "date": "business_open_date"
+      }
+    },
+    {
+      "id": "broward_local_business_tax",
+      "jurisdiction": "Broward County (Fort Lauderdale), FL",
+      "state": "FL",
+      "level": "county",
+      "type": "arcgis",
+      "url": "https://services.arcgis.com/JMAJrTsHNLrSsWf5/arcgis/rest/services/BrowardLocalTaxBusinessesEmailPhone/FeatureServer/0",
+      "portal_url": "https://geohub-bcgis.opendata.arcgis.com/",
+      "signal": "new_business_license",
+      "date_field": "Business_Start_Date",
+      "filter_fields": [
+        "Business_Name"
+      ],
+      "words": [
+        "COFFEE",
+        "ESPRESSO",
+        "CAFE",
+        "ROAST",
+        "BREW",
+        "JAVA",
+        "LATTE",
+        "BEAN",
+        "BOBA",
+        "MATCHA",
+        "PERK",
+        "CUP",
+        "GROUND",
+        "GRIND",
+        "TEA",
+        "STARBUCKS",
+        "DUNKIN",
+        "DUTCH BROS",
+        "7 BREW"
+      ],
+      "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
+      "event_label": "Local business tax receipt (business start)",
+      "fields": {
+        "id": "Account__",
+        "name": "DBA_Name|Business_Name",
+        "alt_name": "Business_Name",
+        "owner": "Owner_Name",
+        "email": "Business_Email",
+        "address": "Business_Address_Line_1",
+        "city": "Business_City",
+        "state": "Business_State",
+        "zip": "Business_Zip",
+        "phone": "Business_Phone",
+        "category": "Occupation_Desc_",
+        "date": "Business_Start_Date"
+      }
+    },
+    {
+      "id": "miami_dade_certificates_of_use",
+      "jurisdiction": "Miami-Dade County, FL",
+      "state": "FL",
+      "level": "county",
+      "type": "arcgis",
+      "url": "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CertificateOfUse_New_gdb/FeatureServer/0",
+      "portal_url": "https://gis-mdc.opendata.arcgis.com/",
+      "signal": "new_business_license",
+      "date_field": "USER_ISSUED_DATE",
+      "filter_fields": [
+        "USER_DBA"
+      ],
+      "words": [
+        "COFFEE",
+        "ESPRESSO",
+        "CAFE",
+        "ROAST",
+        "BREW",
+        "JAVA",
+        "LATTE",
+        "BEAN",
+        "BOBA",
+        "MATCHA",
+        "PERK",
+        "CUP",
+        "GROUND",
+        "GRIND",
+        "TEA",
+        "STARBUCKS",
+        "DUNKIN",
+        "DUTCH BROS",
+        "7 BREW"
+      ],
+      "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
+      "event_label": "Certificate of Use issued",
+      "fields": {
+        "id": "USER_CERTIFICATE_NUMBER",
+        "name": "USER_DBA",
+        "alt_name": "USER_CORP_NAME",
+        "owner": "USER_APPLICANT_NAME",
+        "address": "USER_BUS_ADDRESS",
+        "city": "USER_BUS_CITY",
+        "state": "USER_BUS_STATE",
+        "zip": "USER_BUS_ZIPCODE",
+        "phone": "USER_PHONE1",
+        "category": "USER_BUSINSESS_USE",
+        "event_type": "USER_APPLICATION_TYPE",
+        "date": "USER_ISSUED_DATE"
+      },
+      "opening": {
+        "lo": 0,
+        "hi": 60,
+        "conf": "medium",
+        "basis": "Miami-Dade issues a Certificate of Use shortly before a business can open."
+      }
+    },
+    {
+      "id": "nola_business_licenses",
+      "jurisdiction": "New Orleans, LA",
+      "state": "LA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.nola.gov",
+      "dataset": "hjcd-grvu",
+      "portal_url": "https://data.nola.gov/d/hjcd-grvu",
+      "signal": "new_business_license",
+      "date_field": "businessstartdate",
+      "filter_fields": [
+        "businessname"
+      ],
+      "fields": {
+        "id": "businesslicensenumber",
+        "name": "businessname",
+        "owner": "ownername",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "phone": "phonenumber",
+        "category": "businesstype",
+        "date": "businessstartdate"
+      }
+    },
+    {
+      "id": "baton_rouge_business_registrations",
+      "jurisdiction": "East Baton Rouge Parish, LA",
+      "state": "LA",
+      "level": "county",
+      "type": "socrata",
+      "domain": "data.brla.gov",
+      "dataset": "xw6s-bcqm",
+      "portal_url": "https://data.brla.gov/d/xw6s-bcqm",
+      "signal": "new_business_license",
+      "date_field": "topendate",
+      "filter_fields": [
+        "tname",
+        "tlegalname"
+      ],
+      "exclude_status": "^C$",
+      "fields": {
+        "id": "taccount",
+        "name": "tname",
+        "alt_name": "tlegalname",
+        "owner": "tcontactperson",
+        "address": "tphysicaladdress1",
+        "city": "tphysicalcity",
+        "state": "tphysicalstate",
+        "zip": "tphysicalzipcode5",
+        "category": "naicname",
+        "status": "tstatus",
+        "date": "topendate"
+      }
+    },
+    {
+      "id": "texas_new_sales_tax_outlets",
+      "jurisdiction": "Texas (state)",
+      "state": "TX",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.texas.gov",
+      "dataset": "jrea-zgmq",
+      "portal_url": "https://data.texas.gov/d/jrea-zgmq",
+      "signal": "new_business_license",
+      "date_field": "outlet_permit_issue_date",
+      "filter_fields": [
+        "outlet_name",
+        "taxpayer_name"
+      ],
+      "drop_unless_state": "TX",
+      "event_label": "Sales tax permit issued for a new outlet",
+      "extra_where": "outlet_naics_code between 722000 and 722999 OR outlet_naics_code in (311811, 311920, 445291, 445292, 445298)",
+      "_note": "Real storefront address (outlet), plus first-sales date in raw. Owner = the permit holder.",
+      "fields": {
+        "id": [
+          "taxpayer_number",
+          "outlet_number"
+        ],
+        "name": "outlet_name",
+        "alt_name": "taxpayer_name",
+        "owner": "taxpayer_name",
+        "address": "outlet_address",
+        "city": "outlet_city",
+        "state": "outlet_state",
+        "zip": "outlet_zip_code",
+        "category": "outlet_naics_code",
+        "date": "outlet_permit_issue_date",
+        "open_date": "outlet_first_sales_date"
+      },
+      "opening": {
+        "lo": 0,
+        "hi": 60,
+        "conf": "medium",
+        "basis": "Texas sales tax permits are usually issued in the weeks before a new location starts selling."
+      }
+    },
+    {
+      "id": "kansas_city_business_licenses",
+      "jurisdiction": "Kansas City, MO",
+      "state": "MO",
+      "level": "city",
+      "type": "socrata",
+      "domain": "integration-kcmo.data.socrata.com",
+      "dataset": "3v5w-b33m",
+      "portal_url": "https://integration-kcmo.data.socrata.com/d/3v5w-b33m",
+      "signal": "new_business_license",
+      "date_field": "applicationdate",
+      "filter_fields": [
+        "companyname",
+        "doingbusinessas"
+      ],
+      "extra_where": "licensetype = 'GenTax'",
+      "exclude_status": "expired|inactive|closed|denied",
+      "fields": {
+        "id": "licenseid",
+        "name": "doingbusinessas",
+        "alt_name": "companyname",
+        "address": "address_concatenated",
+        "city": "city",
+        "state": "state",
+        "category": "description",
+        "event_type": "licenseclass",
+        "status": "licensestatus",
+        "date": "applicationdate"
+      }
+    },
+    {
+      "id": "denver_business_licenses",
+      "jurisdiction": "Denver, CO",
+      "state": "CO",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.colorado.gov",
+      "dataset": "s9wt-dsfz",
+      "portal_url": "https://data.colorado.gov/d/s9wt-dsfz",
+      "signal": "new_business_license",
+      "date_field": "application_date",
+      "filter_fields": [
+        "entity_name",
+        "trade_name"
+      ],
+      "default_city": "Denver",
+      "fields": {
+        "id": [
+          "bfn",
+          "license_type"
+        ],
+        "name": "trade_name",
+        "alt_name": "entity_name",
+        "owner_org": "entity_name",
+        "address": "address",
+        "zip": "zip",
+        "category": "license_type",
+        "status": "license_status",
+        "date": "application_date"
+      }
+    },
+    {
+      "id": "colorado_trade_names",
+      "jurisdiction": "Colorado (state)",
+      "state": "CO",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.colorado.gov",
+      "dataset": "u7sb-g482",
+      "portal_url": "https://data.colorado.gov/d/u7sb-g482",
+      "signal": "business_registration",
+      "date_field": "effectivedate",
+      "filter_fields": [
+        "tradenamedescription"
+      ],
+      "drop_unless_state": "CO",
+      "exclude_status": "withdrawn|expired|cancel",
+      "_note": "Trade name (DBA) filings: often a person opening a shop under a new name.",
+      "fields": {
+        "id": "mastertradenameid",
+        "name": "tradenamedescription",
+        "owner": [
+          "firstname",
+          "lastname"
+        ],
+        "owner_org": "registrantorganization",
+        "address": "address1",
+        "city": "city",
+        "state": "state",
+        "zip": "zipcode",
+        "status": "entitystatus",
+        "date": "effectivedate"
+      }
+    },
+    {
+      "id": "king_county_first_inspections",
+      "jurisdiction": "King County (Seattle), WA",
+      "state": "WA",
+      "level": "county",
+      "type": "socrata",
+      "domain": "data.kingcounty.gov",
+      "dataset": "r878-4sxa",
+      "portal_url": "https://data.kingcounty.gov/d/r878-4sxa",
+      "signal": "new_food_permit",
+      "date_field": "inspection_date",
+      "filter_fields": [
+        "name"
+      ],
+      "mode": "first_appearance",
+      "group_fields": [
+        "business_id",
+        "name",
+        "address",
+        "city",
+        "zip_code"
+      ],
+      "event_label": "First health inspection on record",
+      "fields": {
+        "id": "business_id",
+        "name": "name",
+        "address": "address",
+        "city": "city",
+        "zip": "zip_code",
+        "date": "first_date"
+      }
+    },
+    {
+      "id": "everett_new_businesses",
+      "jurisdiction": "Everett, WA",
+      "state": "WA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.everettwa.gov",
+      "dataset": "qvfa-2v26",
+      "portal_url": "https://data.everettwa.gov/d/qvfa-2v26",
+      "signal": "new_business_license",
+      "date_field": "firstactivitydate",
+      "filter_fields": [
+        "primarydba",
+        "legalentityname"
+      ],
+      "default_city": "Everett",
+      "fields": {
+        "id": "registration",
+        "name": "primarydba",
+        "alt_name": "legalentityname",
+        "address": "address",
+        "category": "naics",
+        "date": "firstactivitydate"
+      }
+    },
+    {
+      "id": "sacramento_county_business_licenses",
+      "jurisdiction": "Sacramento County, CA",
+      "state": "CA",
+      "level": "county",
+      "type": "arcgis",
+      "url": "https://services1.arcgis.com/5NARefyPVtAeuJPU/arcgis/rest/services/Business_Licenses/FeatureServer/0",
+      "portal_url": "https://data.saccounty.gov/",
+      "signal": "new_business_license",
+      "date_field": "DateFiled",
+      "filter_fields": [
+        "Business_Name"
+      ],
+      "words": [
+        "COFFEE",
+        "ESPRESSO",
+        "CAFE",
+        "ROAST",
+        "BREW",
+        "JAVA",
+        "LATTE",
+        "BEAN",
+        "BOBA",
+        "MATCHA",
+        "PERK",
+        "CUP",
+        "GROUND",
+        "GRIND",
+        "TEA",
+        "STARBUCKS",
+        "DUNKIN",
+        "DUTCH BROS",
+        "7 BREW"
+      ],
+      "_words_note": "Own word list for this server. Long queries are sent as POST, so adding words is fine; keep it in step with DEFAULT_WORDS in leads.py.",
+      "extra_where": "Location <> 'Home Based'",
+      "fields": {
+        "id": "Record_number",
+        "name": "Business_Name",
+        "address": [
+          "stNumber",
+          "StName",
+          "Suite"
+        ],
+        "city": "CityState",
+        "zip": "Zip",
+        "phone": "Business_Phone",
+        "category": "LicenseActivity",
+        "date": "DateFiled"
+      }
+    },
+    {
+      "id": "sonoma_fictitious_business_names",
+      "jurisdiction": "Sonoma County, CA",
+      "state": "CA",
+      "level": "county",
+      "type": "socrata",
+      "domain": "data.sonomacounty.ca.gov",
+      "dataset": "23z5-fg6m",
+      "portal_url": "https://data.sonomacounty.ca.gov/d/23z5-fg6m",
+      "signal": "business_registration",
+      "date_field": "filing_date",
+      "filter_fields": [
+        "business_names"
+      ],
+      "exclude_status": "aband|withdr",
+      "fields": {
+        "id": "document_number",
+        "name": "business_names",
+        "owner": "registrant_name",
+        "address": "business_address_street",
+        "city": "business_address_city",
+        "state": "business_address_state",
+        "zip": "business_address_zip",
+        "event_type": "document_type",
+        "status": "document_type",
+        "date": "filing_date"
+      }
+    },
+    {
+      "id": "nys_first_inspections",
+      "jurisdiction": "New York State (outside NYC)",
+      "state": "NY",
+      "level": "state",
+      "type": "socrata",
+      "domain": "health.data.ny.gov",
+      "dataset": "2hcc-shji",
+      "portal_url": "https://health.data.ny.gov/d/2hcc-shji",
+      "signal": "new_food_permit",
+      "date_field": "date_of_inspection",
+      "filter_fields": [
+        "operation_name"
+      ],
+      "mode": "first_appearance",
+      "group_fields": [
+        "nys_health_operation_id",
+        "operation_name",
+        "facility_address",
+        "facility_city",
+        "facility_postal_zipcode",
+        "perm_operator_first_name",
+        "perm_operator_last_name"
+      ],
+      "event_label": "First NYS DOH food-service inspection on record",
+      "fields": {
+        "id": "nys_health_operation_id",
+        "name": "operation_name",
+        "owner": [
+          "perm_operator_first_name",
+          "perm_operator_last_name"
+        ],
+        "address": "facility_address",
+        "city": "facility_city",
+        "zip": "facility_postal_zipcode",
+        "date": "first_date"
+      }
+    },
+    {
+      "id": "chicago_building_permits",
+      "jurisdiction": "Chicago, IL",
+      "state": "IL",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cityofchicago.org",
+      "dataset": "ydr8-5enu",
+      "portal_url": "https://data.cityofchicago.org/d/ydr8-5enu",
+      "signal": "building_permit",
+      "date_field": "issue_date",
+      "filter_fields": [
+        "work_description"
+      ],
+      "words": [
+        "COFFEE",
+        "CAFE",
+        "ESPRESSO",
+        "BOBA",
+        "BUBBLE TEA",
+        "MATCHA",
+        "ROASTER"
+      ],
+      "classify_field": "work_description",
+      "name_template": "Coffee shop build-out (building permit)",
+      "default_city": "Chicago",
+      "event_label": "Building permit for a coffee shop build-out (usually 2 to 6 months before opening)",
+      "fields": {
+        "id": "permit_",
+        "address": [
+          "street_number",
+          "street_direction",
+          "street_name"
+        ],
+        "category": "work_description",
+        "event_type": "permit_type",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "issue_date",
+        "contacts": [
+          "contact_1_type",
+          "contact_1_name",
+          "contact_2_type",
+          "contact_2_name",
+          "contact_3_type",
+          "contact_3_name",
+          "contact_4_type",
+          "contact_4_name",
+          "contact_5_type",
+          "contact_5_name"
+        ]
+      },
+      "_note": "Early signal with no shop name: the lead is named from the template and merges with the shop's license or inspection at the same address when that arrives. Contacts include the property owner, contractors and architects, so names from here are ranked low."
+    },
+    {
+      "id": "fl_dbpr_new_food_licenses",
+      "jurisdiction": "Florida (state food licenses)",
+      "state": "FL",
+      "level": "state",
+      "type": "csv_url",
+      "url": "https://www2.myfloridalicense.com/sto/file_download/extracts/newfood.csv",
+      "portal_url": "https://www2.myfloridalicense.com/hotels-restaurants/public-records/",
+      "signal": "new_food_permit",
+      "event_label": "New food service license approved (Florida DBPR)",
+      "date_field": "Application Approval Date",
+      "filter_fields": [
+        "Business Name",
+        "Licensee Name"
+      ],
+      "_note": "Every food service license approved since July 1 (the state's fiscal year). Licensee is usually the LLC; enrich.py looks for its officers in the Sunbiz filings.",
+      "fields": {
+        "id": "License Number|Application Number",
+        "name": "Business Name",
+        "alt_name": "Licensee Name",
+        "owner_org": "Licensee Name",
+        "address": "Location Street Address",
+        "city": "Location City",
+        "state": "Location State Code",
+        "zip": "Location Zip Code",
+        "phone": "Primary Phone Number|Secondary Phone Number",
+        "event_type": "Application Type",
+        "date": "Application Approval Date"
+      }
+    },
+    {
+      "id": "fl_sunbiz_daily_filings",
+      "jurisdiction": "Florida (state)",
+      "state": "FL",
+      "level": "state",
+      "type": "sunbiz",
+      "host": "sftp.floridados.gov",
+      "username": "Public",
+      "password": "PubAccess1845!",
+      "_credentials_note": "Public login published by the Florida Department of State for its free bulk data: https://dos.fl.gov/sunbiz/other-services/data-downloads/",
+      "max_days": 120,
+      "portal_url": "https://dos.fl.gov/sunbiz/other-services/data-downloads/daily-data/",
+      "signal": "business_registration",
+      "date_field": "file_date",
+      "drop_unless_state": "FL",
+      "fields": {
+        "id": "number",
+        "name": "name",
+        "address": "address1",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "event_type": "filing_type",
+        "status": "status",
+        "date": "file_date"
+      }
+    },
+    {
+      "id": "ri_new_entities_weekly",
+      "jurisdiction": "Rhode Island (state)",
+      "state": "RI",
+      "level": "state",
+      "type": "ri_weekly",
+      "url": "https://business.sos.ri.gov/corp/WeeklyCorpExport/WeeklyCorpExportList.asp",
+      "portal_url": "https://business.sos.ri.gov/corp/WeeklyCorpExport/WeeklyCorpExportList.asp",
+      "signal": "business_registration",
+      "date_field": "incorp_dt",
+      "fields": {
+        "id": "corp_id",
+        "name": "corp_name",
+        "alt_name": "elected_name",
+        "address": "agent_street",
+        "city": "agent_city",
+        "state": "agent_state",
+        "zip": "agent_zip",
+        "category": "purpose",
+        "event_type": "chapter",
+        "date": "incorp_dt"
+      }
+    },
+    {
+      "id": "delaware_trade_names",
+      "jurisdiction": "Delaware (state trade names)",
+      "state": "DE",
+      "level": "state",
+      "type": "socrata",
+      "domain": "data.delaware.gov",
+      "dataset": "i7m4-42sn",
+      "portal_url": "https://data.delaware.gov/d/i7m4-42sn",
+      "signal": "business_registration",
+      "event_label": "Trade name registered",
+      "date_field": "formation_date__c",
+      "date_format": "yyyymmdd",
+      "filter_fields": [
+        "trade_name__c"
+      ],
+      "owner_role": "owner (trade name affiant)",
+      "fields": {
+        "id": "assignedfilingid__c",
+        "name": "trade_name__c",
+        "owner": "affiant_name__c",
+        "owner_org": "owner_company__c",
+        "phone": "phone_number__c",
+        "address": "streetaddressline1__c",
+        "city": "city__c",
+        "state": "state__c",
+        "zip": "zip__c",
+        "category": "business_nature__c",
+        "date": "formation_date__c"
+      }
+    },
+    {
+      "id": "sf_registered_businesses",
+      "jurisdiction": "San Francisco, CA",
+      "state": "CA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.sf.gov",
+      "dataset": "g8m3-pdis",
+      "portal_url": "https://data.sfgov.org/d/g8m3-pdis",
+      "signal": "new_business_license",
+      "event_label": "New business location registered",
+      "date_field": "location_start_date",
+      "filter_fields": [
+        "dba_name",
+        "ownership_name"
+      ],
+      "fields": {
+        "id": "uniqueid",
+        "name": "dba_name",
+        "alt_name": "ownership_name",
+        "owner_org": "ownership_name",
+        "address": "full_business_address",
+        "city": "city",
+        "state": "state",
+        "zip": "business_zip",
+        "category": [
+          "self_reported_naics_code",
+          "lic_code_description"
+        ],
+        "date": "location_start_date"
+      }
+    },
+    {
+      "id": "seattle_business_licenses",
+      "jurisdiction": "Seattle, WA",
+      "state": "WA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "cos-data.seattle.gov",
+      "dataset": "wnbq-64tb",
+      "portal_url": "https://cos-data.seattle.gov/d/wnbq-64tb",
+      "signal": "new_business_license",
+      "event_label": "Business license tax certificate started",
+      "date_field": "license_start_date",
+      "date_format": "yyyymmdd",
+      "filter_fields": [
+        "trade_name",
+        "business_legal_name"
+      ],
+      "fields": {
+        "id": "city_account_number",
+        "name": "trade_name",
+        "alt_name": "business_legal_name",
+        "owner_org": "business_legal_name",
+        "address": "street_address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "phone": "business_phone",
+        "category": [
+          "naics_code",
+          "naics_description"
+        ],
+        "event_type": "ownership_type",
+        "date": "license_start_date"
+      }
+    },
+    {
+      "id": "boston_food_licenses",
+      "jurisdiction": "Boston, MA",
+      "state": "MA",
+      "level": "city",
+      "type": "ckan",
+      "url": "https://data.boston.gov",
+      "resource": "f1e13724-284d-478c-b8bc-ef042aa5b70b",
+      "portal_url": "https://data.boston.gov/dataset/active-food-establishment-licenses",
+      "signal": "new_food_permit",
+      "event_label": "Food establishment license added",
+      "date_field": "license_add_dt_tm",
+      "filter_fields": [
+        "businessname",
+        "dbaname"
+      ],
+      "fields": {
+        "id": [
+          "property_id",
+          "businessname"
+        ],
+        "name": "businessname",
+        "alt_name": "dbaname",
+        "address": "address",
+        "city": "city",
+        "state": "state",
+        "zip": "zip",
+        "phone": "dayphn_cleaned",
+        "category": "descript",
+        "status": "licstatus",
+        "lat": "latitude",
+        "lon": "longitude",
+        "date": "license_add_dt_tm"
+      }
+    },
+    {
+      "id": "cambridge_food_permits",
+      "jurisdiction": "Cambridge, MA",
+      "state": "MA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.cambridgema.gov",
+      "dataset": "iect-ma2e",
+      "portal_url": "https://data.cambridgema.gov/d/iect-ma2e",
+      "signal": "new_food_permit",
+      "event_label": "Food establishment permit (new business)",
+      "date_field": "applicant_submit_date",
+      "extra_where": "permit_for_existing_business = 'No'",
+      "filter_fields": [
+        "business_name",
+        "dba"
+      ],
+      "default_city": "Cambridge",
+      "address_until_comma": true,
+      "owner_role": "permit applicant",
+      "fields": {
+        "id": "id",
+        "name": "dba|business_name",
+        "alt_name": "business_name",
+        "owner": "applicant_name",
+        "owner_org": "business_name",
+        "address": "full_address",
+        "zip": "",
+        "lat": "latitude",
+        "lon": "longitude",
+        "event_type": "permit_type",
+        "date": "applicant_submit_date"
+      }
+    },
+    {
+      "id": "somerville_food_licenses",
+      "jurisdiction": "Somerville, MA",
+      "state": "MA",
+      "level": "city",
+      "type": "socrata",
+      "domain": "data.somervillema.gov",
+      "dataset": "nneb-s3f7",
+      "portal_url": "https://data.somervillema.gov/d/nneb-s3f7",
+      "signal": "new_food_permit",
+      "event_label": "Food establishment license issued",
+      "date_field": "issue_date",
+      "date_format": "iso_text",
+      "extra_where": "application_type = 'Food Establishment' AND application_subtype not in ('School Kitchen','Tobacco and Nicotine Delivery Only','Mobile')",
+      "filter_fields": [
+        "project_description_or_business_name",
+        "applicant_company_name"
+      ],
+      "default_city": "Somerville",
+      "address_until_comma": true,
+      "fields": {
+        "id": "application_number",
+        "name": "project_description_or_business_name",
+        "alt_name": "applicant_company_name",
+        "owner_org": "applicant_company_name",
+        "address": "application_address",
+        "lat": "application_latitude",
+        "lon": "application_longitude",
+        "event_type": "application_subtype",
+        "status": "status",
+        "date": "issue_date"
+      }
+    },
+    {
+      "id": "las_vegas_business_licenses",
+      "jurisdiction": "Las Vegas area, NV",
+      "state": "NV",
+      "level": "city",
+      "type": "arcgis",
+      "url": "https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/Business_Licenses_OpenData/FeatureServer/0",
+      "portal_url": "https://opendataportal-lasvegas.opendata.arcgis.com/datasets/lasvegas::clv-business-licenses",
+      "signal": "new_business_license",
+      "event_label": "New business license (first seen)",
+      "dateless": true,
+      "date_field": "_first_seen_date",
+      "_note": "No date column: the first run remembers every license; later runs keep licenses that weren't there before. One row per owner, folded by license number.",
+      "group_by": "License__",
+      "owner_list_field": "Owner_and_Owner_Title",
+      "filter_fields": [
+        "Business_Name"
+      ],
+      "default_city": "Las Vegas",
+      "exclude_status": "closed|inactive|revoked",
+      "fields": {
+        "id": "License__",
+        "name": "Business_Name",
+        "address": "Address",
+        "zip": "Zip_Code",
+        "phone": "Phone",
+        "category": "Type_of_Business",
+        "status": "Status",
+        "date": "_first_seen_date"
+      }
+    }
+  ]
 }
